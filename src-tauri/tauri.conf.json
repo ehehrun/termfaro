@@ -1,0 +1,138 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Termfaro",
+  "version": "0.1.111",
+  "identifier": "termfaro.kodify.vip",
+  "build": {
+    "beforeDevCommand": "npm run prepare:ssh && npm run dev",
+    "devUrl": "http://127.0.0.1:1420",
+    "beforeBuildCommand": "npm run prepare:ssh && npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "appDirectoriesOverride": {
+      "data": "$DATA/termfaro.kodify.vip",
+      "localData": "$LOCALDATA/termfaro.kodify.vip"
+    },
+    "windows": [
+      {
+        "label": "main",
+        "title": "Termfaro",
+        "width": 1280,
+        "height": 820,
+        "minWidth": 900,
+        "minHeight": 620,
+        "center": true,
+        "visible": false,
+        "backgroundColor": "#EFF0F2",
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true,
+        "decorations": true,
+        "trafficLightPosition": {
+          "x": 14,
+          "y": 24
+        }
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' asset: data:; font-src 'self' asset: http://asset.localhost https://asset.localhost; connect-src ipc: http://ipc.localhost; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'",
+      "assetProtocol": {
+        "enable": true,
+        "scope": [
+          "$APPLOCALDATA/font-assets/*.ttf",
+          "$APPLOCALDATA/font-assets/*.otf"
+        ]
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "category": "DeveloperTool",
+    "fileAssociations": [
+      {
+        "ext": [
+          "tto"
+        ],
+        "name": "Termfaro.Backup",
+        "description": "Termfaro Encrypted Backup",
+        "mimeType": "application/vnd.termfaro.backup",
+        "role": "Viewer",
+        "exportedType": {
+          "identifier": "termfaro.kodify.vip.backup",
+          "conformsTo": [
+            "public.data",
+            "public.content"
+          ]
+        }
+      },
+      {
+        "ext": [
+          "termato"
+        ],
+        "name": "Termfaro.LegacyBackup",
+        "description": "Termfaro Legacy Backup",
+        "mimeType": "application/vnd.termato.backup",
+        "role": "Viewer",
+        "exportedType": {
+          "identifier": "termato.kodify.vip.backup",
+          "conformsTo": [
+            "public.data",
+            "public.content"
+          ]
+        }
+      }
+    ],
+    "resources": {
+      "resources/ssh/": "ssh/",
+      "resources/shell-integration/zsh/.zshenv": "shell-integration/zsh/.zshenv",
+      "resources/shell-integration/zsh/integration.zsh": "shell-integration/zsh/integration.zsh"
+    },
+    "shortDescription": "Your servers, your secrets.",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "macOS": {
+      "minimumSystemVersion": "13.0",
+      "signingIdentity": "-"
+    },
+    "windows": {
+      "wix": {
+        "upgradeCode": "6302107f-0c4c-5c18-aeea-f160b1097ae5"
+      }
+    },
+    "linux": {
+      "deb": {
+        "depends": [
+          "shared-mime-info"
+        ],
+        "conflicts": [
+          "termato"
+        ],
+        "replaces": [
+          "termato"
+        ],
+        "desktopTemplate": "linux/termfaro.desktop",
+        "files": {
+          "/usr/share/mime/packages/termfaro-backup.xml": "linux/termfaro-backup.xml"
+        }
+      },
+      "rpm": {
+        "depends": [
+          "shared-mime-info"
+        ],
+        "obsoletes": [
+          "termato"
+        ],
+        "desktopTemplate": "linux/termfaro.desktop",
+        "files": {
+          "/usr/share/mime/packages/termfaro-backup.xml": "linux/termfaro-backup.xml"
+        }
+      }
+    }
+  }
+}

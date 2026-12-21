@@ -1,0 +1,197 @@
+.font-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+.font-settings-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.font-settings h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.font-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.font-selectors {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.font-setting {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+.font-picker {
+  min-width: 0;
+}
+.font-picker-control {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding-left: 9px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--canvas);
+  color: var(--secondary);
+}
+.font-picker-control:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 0;
+  border-color: transparent;
+}
+.font-picker-control > svg {
+  flex: none;
+}
+.font-picker-control input {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  height: 32px;
+  padding: 6px 7px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  text-overflow: ellipsis;
+}
+.font-picker-control input:focus {
+  outline: 0;
+}
+.font-picker-control input[readonly] {
+  cursor: pointer;
+}
+.font-picker-toggle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--secondary);
+}
+.font-picker-toggle:hover:not(:disabled) {
+  background: var(--hover);
+}
+.font-picker-options {
+  max-height: 220px;
+  margin-top: 4px;
+  padding: 4px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface-raised);
+  scrollbar-width: thin;
+}
+.font-picker-options button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  min-height: 30px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--foreground);
+  text-align: left;
+}
+.font-picker-options button > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.font-picker-options button > small {
+  flex: none;
+  color: var(--secondary);
+  font-size: 10px;
+}
+.font-picker-options button > svg {
+  flex: none;
+}
+.font-picker-options button[data-active="true"] {
+  background: var(--hover);
+}
+.font-picker-options button[aria-selected="true"] {
+  background: var(--accent-soft);
+}
+.font-picker-group,
+.font-picker-empty {
+  margin: 0;
+  padding: 7px 8px;
+  color: var(--secondary);
+  font-size: 11px;
+}
+.font-preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--foreground);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+.font-preview > span {
+  white-space: nowrap;
+}
+.terminal-font-preview {
+  background: var(--background);
+  font-size: 13px;
+}
+.font-status {
+  color: var(--success);
+}
+
+.settings-drawer .font-settings {
+  gap: 8px;
+  padding-bottom: 12px;
+}
+
+.settings-drawer .font-selectors {
+  gap: 10px;
+}
+
+.settings-drawer .font-setting {
+  gap: 6px;
+}
+
+.settings-drawer .font-picker-control input {
+  height: 28px;
+  padding: 4px 7px;
+}
+
+.settings-drawer .font-picker-toggle {
+  width: 28px;
+  height: 28px;
+}
+
+.settings-drawer .font-preview {
+  gap: 3px 10px;
+  padding: 8px;
+  font-size: 13px;
+}

@@ -1,0 +1,45 @@
+.saved-workspace-editor input {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.saved-workspace-panes > header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--secondary);
+  font-size: 11px;
+}
+
+.saved-workspace-panes ol {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  overflow: hidden;
+}
+
+.saved-workspace-panes li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 10px 12px;
+  font-size: 12px;
+}
+
+.saved-workspace-panes li + li {
+  border-top: 1px solid var(--line);
+}
+
+.saved-workspace-panes li svg {
+  flex: none;
+  color: var(--secondary);
+}
+
+.saved-workspace-panes li span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

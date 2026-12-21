@@ -1,0 +1,52 @@
+{
+  "name": "termfaro",
+  "version": "0.1.111",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "node scripts/patch-xterm.mjs && vite --host 127.0.0.1",
+    "build": "node scripts/patch-xterm.mjs && tsc -b && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "tauri": "tauri",
+    "prepare:ssh": "node scripts/prepare-ssh.mjs",
+    "check": "tsc -b",
+    "test": "cargo test --manifest-path src-tauri/Cargo.toml --locked",
+    "test:frontend": "node scripts/patch-xterm.mjs && node --experimental-strip-types --test src/quickConnect.test.ts src/fileTransfer.test.ts src/navigation.test.ts src/sessionLayout.test.ts src/sessionRestore.test.ts src/sessionRestoreTheme.test.ts src/sessionRestoreWriter.test.ts src/savedWorkspace.test.ts src/appTheme.test.ts src/systemTheme.test.ts src/sessionTheme.test.ts src/sshAuthPrompt.test.ts src/SshAuthDialog.test.ts src/terminalAuth.test.ts src/terminalDirectory.test.ts src/localTerminalSave.test.ts src/terminalHistory.test.ts src/terminalLinks.test.ts src/terminalKeyboard.test.ts src/terminalInput.test.ts src/terminalResize.test.ts src/broadcastCommand.test.ts src/snippets.test.ts src/connectionSort.test.ts src/connectionLogs.test.ts src/healthScan.test.ts src/healthScansView.test.ts src/FontSettings.test.ts src/MouseHighlightSettings.test.ts src/mouseHighlightPreferences.test.ts src/menuPlacement.test.ts src/CardMenu.test.ts src/hostGroups.test.ts src/hostSelection.test.ts src/workspaceImport.test.ts src/workspaceExport.test.ts src/VaultView.test.ts src/CloudSyncView.test.ts src/cloudSyncGate.test.ts src/TerminalSidebar.test.ts src/i18n.test.ts src/platform.test.ts src/terminalTransfer.test.ts src/sessionWindow.test.ts src/sessionWindowEntry.test.ts src/dockLocalTerminal.test.ts src/sessionStatus.test.ts src/sessionTabDrag.test.ts src/vncTransfer.test.ts src/jumpserverMenu.test.ts src/DeviceTransferDialog.test.ts src/sessionIdle.test.ts src/snippetInput.test.ts src/startupAppearance.test.ts",
+    "test:transport": "node scripts/transport-smoke.mjs",
+    "build:desktop": "node scripts/build-desktop.mjs",
+    "build:windows": "node scripts/build-desktop.mjs --platform windows",
+    "build:macos": "node scripts/build-desktop.mjs --platform macos",
+    "build:linux": "node scripts/build-desktop.mjs --platform linux",
+    "test:build": "node --test scripts/desktop-build.test.mjs scripts/portable-windows.test.mjs",
+    "build:windows:portable": "node scripts/build-desktop.mjs --platform windows --bundles portable",
+    "package:windows:portable": "node scripts/package-windows.mjs",
+    "build:windows:single": "node scripts/build-desktop.mjs --platform windows --bundles single",
+    "package:windows:single": "node scripts/package-windows-single.mjs",
+    "build:ios": "node scripts/build-ios.mjs",
+    "build:android": "node scripts/build-android.mjs"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.10.0",
+    "@xterm/addon-fit": "^0.10.0",
+    "@xterm/addon-search": "^0.15.0",
+    "@xterm/addon-serialize": "0.13.0",
+    "@xterm/addon-web-links": "0.11.0",
+    "@xterm/xterm": "5.5.0",
+    "lucide-react": "^0.468.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.10.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.7.0",
+    "esbuild": "0.25.12",
+    "typescript": "~5.9.3",
+    "vite": "^6.4.0"
+  }
+}

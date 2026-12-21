@@ -1,0 +1,268 @@
+.cloud-sync-page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  width: 100%;
+}
+
+.cloud-sync-toolbar,
+.cloud-sync-providers,
+.cloud-sync-actions,
+.cloud-sync-actions-end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cloud-sync-toolbar {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.cloud-sync-toolbar h2 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-size: 15px;
+}
+
+.cloud-sync-providers {
+  flex-wrap: wrap;
+}
+
+.cloud-sync-providers .button {
+  padding: 5px 9px;
+  font-size: 12px;
+}
+
+.cloud-sync-providers [aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--foreground);
+  border-color: var(--accent);
+}
+
+.cloud-sync-policy {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 0;
+  color: var(--secondary);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.cloud-sync-policy svg {
+  margin-top: 2px;
+  flex: none;
+}
+
+.cloud-sync-config {
+  padding: 14px;
+}
+
+.cloud-sync-gate {
+  padding: 16px;
+}
+
+.cloud-sync-gate p {
+  margin: 0 0 12px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--secondary);
+}
+
+.cloud-sync-disable {
+  margin-left: auto;
+  font-size: 12px;
+}
+
+.cloud-sync-folder,
+.cloud-sync-password {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cloud-sync-folder > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.cloud-sync-label {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.cloud-sync-folder code {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--secondary);
+  font-size: 12px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.cloud-sync-password {
+  flex-wrap: wrap;
+  margin-top: 14px;
+  font-size: 12px;
+}
+
+.cloud-sync-password > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cloud-sync-password .button {
+  margin-left: auto;
+}
+
+.cloud-sync-help {
+  margin: 10px 0 0;
+  color: var(--secondary);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.cloud-sync-snapshot-panel {
+  padding: 14px;
+}
+
+.cloud-sync-actions {
+  flex-wrap: wrap;
+}
+
+.cloud-sync-actions h3 {
+  margin: 0;
+  font-size: 13px;
+}
+
+.cloud-sync-actions h3 span {
+  margin-left: 5px;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--secondary);
+}
+
+.cloud-sync-actions-end {
+  margin-left: auto;
+}
+
+.cloud-sync-snapshots {
+  margin-top: 12px;
+  max-height: 440px;
+  min-height: 170px;
+  overflow: auto;
+  padding-right: 8px;
+  scrollbar-gutter: stable;
+}
+
+.cloud-sync-snapshots table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.cloud-sync-snapshots th,
+.cloud-sync-snapshots td {
+  padding: 9px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.cloud-sync-snapshots th {
+  color: var(--secondary);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.cloud-sync-snapshots th:first-child,
+.cloud-sync-snapshots td:first-child {
+  width: 28px;
+  padding-left: 2px;
+}
+
+.cloud-sync-snapshots input[type="radio"] {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.cloud-sync-snapshots tr[data-selected="true"] {
+  background: var(--accent-soft);
+}
+
+.cloud-sync-snapshots tbody tr:hover {
+  background: var(--hover);
+}
+
+.cloud-sync-snapshots code {
+  font-size: 11px;
+}
+
+.cloud-sync-empty {
+  margin: 0;
+  padding: 46px 12px;
+  color: var(--secondary);
+  text-align: center;
+  font-size: 12px;
+}
+
+.cloud-sync-password-modal {
+  width: min(440px, calc(100vw - 48px));
+  padding: 0;
+}
+
+.cloud-sync-password-modal .modal-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.cloud-sync-password-modal .modal-title h2 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.cloud-sync-password-modal form {
+  padding: 0 20px 16px;
+}
+
+.cloud-sync-password-modal .cloud-sync-master-choice {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.cloud-sync-master-choice input {
+  margin: 0;
+}
+
+.cloud-sync-password-modal .cloud-sync-help .button {
+  margin-top: 7px;
+}
+
+@media (max-width: 800px) {
+  .cloud-sync-folder {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  .cloud-sync-folder > div {
+    flex-basis: 100%;
+  }
+  .cloud-sync-actions-end {
+    flex-wrap: wrap;
+  }
+}

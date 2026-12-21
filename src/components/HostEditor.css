@@ -1,0 +1,277 @@
+.host-connection-method {
+  display: grid;
+  gap: 6px;
+}
+
+.host-connection-method .choice-field-options {
+  display: flex;
+  flex-wrap: wrap;
+  width: fit-content;
+  max-width: 100%;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--canvas);
+}
+
+.host-connection-method .choice-card > span {
+  min-height: 24px;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+}
+
+.host-connection-method .choice-card > input:checked + span {
+  background: var(--accent-soft);
+}
+
+.host-connection-method .choice-card > input:focus-visible + span {
+  outline-offset: -2px;
+}
+
+.host-editor-fields .advanced-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 12px;
+}
+
+.host-editor-fields .disclosure {
+  margin-top: 0;
+}
+
+.host-icon-select {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.host-icon-select > select {
+  flex: 1;
+  min-width: 0;
+}
+
+.host-editor-fields .advanced-fields .field-hint {
+  display: block;
+  margin: 4px 0 0;
+  line-height: 1.5;
+}
+
+.host-editor-form input,
+.host-editor-form textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.host-auth {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px 0;
+  border-block: 1px solid var(--line);
+}
+.host-auth-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.host-auth-heading h3,
+.host-auth-heading > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+}
+.host-auth-input {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.host-auth-input > svg {
+  position: absolute;
+  left: 10px;
+  color: var(--tertiary);
+  pointer-events: none;
+}
+.host-auth-input > input {
+  padding-left: 31px;
+}
+.host-auth-input > input[readonly] {
+  background: var(--surface);
+  color: var(--secondary);
+}
+.host-auth-input.has-action > input {
+  padding-right: 34px;
+}
+.host-auth-input > .icon-button {
+  position: absolute;
+  right: 2px;
+  width: 26px;
+  height: 26px;
+}
+.host-auth-selection {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 36px;
+  padding: 3px 5px 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--canvas);
+}
+.host-auth-selection > svg {
+  flex: none;
+  color: var(--secondary);
+}
+.host-auth-selection > strong {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 500;
+}
+.host-auth-selection.is-missing {
+  color: var(--danger);
+}
+.host-credential-picker {
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface-raised);
+}
+.drawer-fields .host-credential-search {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0;
+}
+.host-credential-search > svg {
+  position: absolute;
+  left: 9px;
+  color: var(--secondary);
+  pointer-events: none;
+}
+.host-credential-search input {
+  padding-left: 29px;
+}
+.host-credential-options {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 200px;
+  margin-top: 5px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.host-credential-options > button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 7px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--foreground);
+  text-align: left;
+}
+.host-credential-options > button:not([aria-selected="true"]):is(:hover, :focus-visible) {
+  background: var(--hover);
+}
+.host-credential-options > button[aria-selected="true"] {
+  background: var(--accent-soft);
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--accent), var(--foreground));
+}
+.host-credential-options > button > svg {
+  flex: none;
+  color: var(--secondary);
+}
+.host-credential-options > button > span:first-of-type {
+  flex: 1;
+  min-width: 0;
+}
+.host-credential-options strong,
+.host-credential-options small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.host-credential-options strong {
+  font-size: 12px;
+  font-weight: 500;
+}
+.host-credential-options small {
+  margin-top: 3px;
+  color: var(--secondary);
+  font-size: 10px;
+}
+.host-credential-options > p {
+  padding: 8px;
+}
+.host-direct-key {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+}
+.host-direct-key textarea {
+  font:
+    11px/1.6 ui-monospace,
+    SFMono-Regular,
+    Consolas,
+    monospace;
+  overflow-wrap: anywhere;
+}
+.host-auth-add {
+  position: relative;
+}
+.host-key-menu {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 210px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface-raised);
+}
+.host-key-menu > button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--foreground);
+  font-size: 12px;
+  text-align: left;
+}
+.host-key-menu > button:hover,
+.host-key-menu > button:focus-visible {
+  background: var(--hover);
+}
+.drawer-fields .host-auth-hint {
+  color: var(--secondary);
+  font-size: 11px;
+  line-height: 1.6;
+}

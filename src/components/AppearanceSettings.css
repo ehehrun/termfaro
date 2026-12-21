@@ -1,0 +1,94 @@
+.settings-drawer .appearance-language {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+
+.appearance-language > span {
+  flex: none;
+  white-space: nowrap;
+}
+
+.appearance-language > select {
+  flex: 1;
+  width: 0;
+}
+
+.appearance-section-title {
+  margin: 0;
+  padding: 0;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.appearance-app {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.appearance-app > legend {
+  margin-bottom: 6px;
+}
+
+.appearance-modes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.appearance-mode {
+  position: relative;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.appearance-mode > span {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 4px 6px;
+  border-radius: 4px;
+  color: var(--secondary);
+  font-size: 11px;
+  line-height: 1.35;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.appearance-mode:hover > input:enabled:not(:checked) + span {
+  background: var(--hover);
+}
+
+.appearance-mode > input:checked + span {
+  background: var(--accent-soft);
+  color: var(--foreground);
+}
+
+.appearance-mode > input:focus-visible + span {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.appearance-mode > input:disabled + span {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.appearance-terminal {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.appearance-new-theme {
+  align-self: flex-start;
+}

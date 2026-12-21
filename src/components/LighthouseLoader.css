@@ -1,0 +1,50 @@
+.lighthouse-loader {
+  flex: none;
+}
+
+.lighthouse-loader-beam {
+  transform-box: view-box;
+  transform-origin: 50% 40.625%;
+  animation: lighthouse-sweep 1.8s cubic-bezier(.36, 0, .64, 1) infinite;
+}
+
+.lighthouse-loader-beam-back {
+  animation-name: lighthouse-sweep, lighthouse-light-back;
+  animation-timing-function: cubic-bezier(.36, 0, .64, 1), ease-in-out;
+}
+
+.lighthouse-loader-light-front {
+  animation: lighthouse-light-front 1.8s linear infinite;
+}
+
+@keyframes lighthouse-sweep {
+  0%, 100% {
+    transform: scaleX(1);
+  }
+  50% {
+    transform: scaleX(-1);
+  }
+}
+
+@keyframes lighthouse-light-back {
+  0%, 50%, 100% {
+    opacity: .74;
+  }
+  75% {
+    opacity: .36;
+  }
+}
+
+@keyframes lighthouse-light-front {
+  0% {
+    opacity: 0;
+    animation-timing-function: cubic-bezier(.30, .47, .62, 1);
+  }
+  25% {
+    opacity: .92;
+    animation-timing-function: cubic-bezier(.38, 0, .70, .53);
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}

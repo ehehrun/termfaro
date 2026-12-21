@@ -1,0 +1,139 @@
+name: Check
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            platform: macos
+            arch: arm64
+            bundle: dmg
+            artifact: src-tauri/target/aarch64-apple-darwin/release/bundle/dmg/*.dmg
+          - os: windows-latest
+            platform: windows
+            arch: x64
+            bundle: single
+            artifact: src-tauri/target/x86_64-pc-windows-msvc/release/bundle/single/*.exe
+          - os: ubuntu-24.04
+            platform: linux
+            arch: x64
+            bundle: deb
+            artifact: src-tauri/target/x86_64-unknown-linux-gnu/release/bundle/deb/*.deb
+    runs-on: ${{ matrix.os }}
+    env:
+      BUILD_RELEASE: ${{ github.event_name == 'push' && github.event.created && startsWith(github.ref, 'refs/tags/v') }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Linux system dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential perl libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev libdbus-1-dev pkg-config
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      - name: Prepare bundled OpenSSH clients
+        run: npm run prepare:ssh
+      - run: npm run build
+        if: env.BUILD_RELEASE != 'true'
+      - name: Build desktop package
+        if: env.BUILD_RELEASE == 'true'
+        run: npm run build:${{ matrix.platform }} -- --arch ${{ matrix.arch }} --bundles ${{ matrix.bundle }} --ci
+      - run: npm run test:frontend
+      - run: npm run test:build
+      - run: cargo fmt --manifest-path src-tauri/Cargo.toml --check
+      - run: cargo test --manifest-path src-tauri/Cargo.toml --locked
+      - run: cargo clippy --manifest-path src-tauri/Cargo.toml --locked --all-targets -- -D warnings
+      - name: Windows single-file runtime checks
+        if: runner.os == 'Windows'
+        run: |
+          cargo test --manifest-path src-tauri/Cargo.toml --locked --features single-file
+          cargo clippy --manifest-path src-tauri/Cargo.toml --locked --features single-file --release --all-targets -- -D warnings
+      - name: Upload desktop package
+        if: env.BUILD_RELEASE == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: termfaro-${{ matrix.platform }}-${{ matrix.arch }}
+          path: ${{ matrix.artifact }}
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+  release:
+    needs: check
+    if: github.event_name == 'push' && github.event.created && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    concurrency:
+      group: release-${{ github.ref }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: termfaro-*
+          path: release-assets
+          merge-multiple: true
+          digest-mismatch: error
+      - name: Verify packages and publish the tagged release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GIT_CONFIG_GLOBAL: /dev/null
+          GIT_CONFIG_NOSYSTEM: '1'
+        run: |
+          set -euo pipefail
+          version=$(jq -er .version src-tauri/tauri.conf.json)
+          if [[ "$GITHUB_REF_NAME" != "v$version" || "$(jq -er .version package.json)" != "$version" ]]; then
+            echo "::error::Tag, package.json and Tauri version must match"
+            exit 1
+          fi
+          notes="$GITHUB_WORKSPACE/.github/releases/$GITHUB_REF_NAME.md"
+          if ! grep -q '[^[:space:]]' "$notes"; then
+            echo "::error::Missing release notes for this tag"
+            exit 1
+          fi
+          cd release-assets
+          assets=(
+            "Termfaro_${version}_aarch64.dmg"
+            "Termfaro_${version}_windows_x64.exe"
+            "Termfaro_${version}_amd64.deb"
+          )
+          for file in "${assets[@]}"; do
+            if [[ ! -s "$file" || ! -f "$file" || -L "$file" ]]; then
+              echo "::error::Missing or invalid package: $file"
+              exit 1
+            fi
+          done
+          sha256sum "${assets[@]}" > SHA256SUMS
+          tag_commit=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)
+          if [[ "$tag_commit" != "$(git rev-parse HEAD)" ]]; then
+            echo "::error::The tag no longer points at the checked commit"
+            exit 1
+          fi
+          gh release create "$GITHUB_REF_NAME" "${assets[@]}" SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --title "Termfaro $GITHUB_REF_NAME" \
+            --notes-file "$notes" --generate-notes

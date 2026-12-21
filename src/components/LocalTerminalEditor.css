@@ -1,0 +1,28 @@
+.local-terminal-editor input,
+.local-terminal-editor textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.local-terminal-directory {
+  margin-top: 0;
+}
+
+.local-terminal-directory input {
+  min-width: 0;
+  flex: 1;
+}
+
+.local-terminal-editor .field-hint {
+  margin-left: 0;
+  line-height: 1.6;
+}
+
+.local-terminal-editor textarea {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 11px;
+}
+
+.local-terminal-editor .drawer-actions {
+  flex-wrap: wrap;
+}

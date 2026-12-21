@@ -1,0 +1,234 @@
+.connection-logs-toolbar,
+.connection-logs-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.connection-logs-host-filter {
+  max-width: 100%;
+}
+
+.connection-logs-host-filter.choice-field-select {
+  min-width: min(120px, 100%);
+  max-width: min(200px, 100%);
+}
+
+.connection-logs-host-filter .choice-field-options {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.connection-logs-search {
+  position: relative;
+  flex: 1;
+  min-width: min(170px, 100%);
+}
+
+.connection-logs-search > svg {
+  position: absolute;
+  left: 10px;
+  color: var(--secondary);
+  pointer-events: none;
+}
+
+.connection-logs-search > input {
+  margin: 0;
+  padding-left: 32px;
+}
+
+.connection-logs-toolbar > button {
+  flex: none;
+}
+
+.connection-logs-status {
+  margin: 0;
+}
+
+.connection-logs-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.connection-logs-table {
+  width: 100%;
+  min-width: 640px;
+  table-layout: fixed;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 11px;
+}
+
+.connection-logs-table th,
+.connection-logs-table td {
+  padding: 8px 7px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+.connection-logs-table th {
+  color: var(--secondary);
+  font-weight: 500;
+}
+
+.connection-logs-table th:first-child {
+  width: 132px;
+}
+
+.connection-logs-table th:nth-child(3) {
+  width: 18%;
+}
+
+.connection-logs-table th:nth-child(4) {
+  width: 86px;
+}
+
+.connection-logs-table th:nth-child(5) {
+  width: 88px;
+}
+
+.connection-logs-table th:last-child {
+  width: 42px;
+}
+
+.connection-logs-table th:first-child,
+.connection-logs-table td:first-child {
+  padding-left: 0;
+}
+
+.connection-logs-table time {
+  display: block;
+  color: var(--secondary);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.connection-log-host {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  width: 100%;
+  min-width: 0;
+  padding: 3px 0;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  text-align: left;
+}
+
+.connection-log-host strong,
+.connection-log-host code,
+.connection-log-credential {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.connection-log-host strong {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.connection-log-host code {
+  color: var(--secondary);
+  font-size: 10px;
+}
+
+.connection-log-credential {
+  color: var(--secondary);
+}
+
+.connection-log-duration {
+  font-variant-numeric: tabular-nums;
+}
+
+.connection-log-state {
+  color: var(--secondary);
+}
+
+.connection-log-state.connected {
+  color: var(--success);
+}
+
+.connection-log-state.failed {
+  color: var(--danger);
+}
+
+.connection-log-state.interrupted {
+  color: var(--warning);
+}
+
+.connection-logs-more {
+  margin-top: 12px;
+}
+
+.connection-logs-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 42px 12px;
+  color: var(--secondary);
+  text-align: center;
+}
+
+.connection-logs-empty p {
+  margin: 0;
+  font-size: 12px;
+}
+
+.connection-log-details dl {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  font-size: 12px;
+}
+
+.connection-log-details dl > div {
+  display: grid;
+  grid-template-columns: 106px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+
+.connection-log-details dt {
+  color: var(--secondary);
+}
+
+.connection-log-details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.connection-log-info h3 {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.connection-log-info pre {
+  margin: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--canvas);
+  color: var(--foreground);
+  font:
+    11px/1.6 ui-monospace,
+    SFMono-Regular,
+    Consolas,
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  -webkit-user-select: text;
+  user-select: text;
+}

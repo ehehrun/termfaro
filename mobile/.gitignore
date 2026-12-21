@@ -1,0 +1,9 @@
+**/.build/
+**/build/
+**/.gradle/
+**/.kotlin/
+**/local.properties
+**/xcuserdata/
+**/Termfaro.xcodeproj/
+**/Termato.xcodeproj/
+.artifacts/

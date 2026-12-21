@@ -1,0 +1,110 @@
+Termfaro built-in host-system icon artwork
+
+The SVG path artwork comes from pinned Simple Icons releases. Only a root fill color was added; paths, viewBox and proportions remain unchanged. Linux uses a black silhouette for visibility. CentOS Stream shares the CentOS project symbol. The Apple symbol identifies macOS and the Raspberry Pi symbol identifies Raspberry Pi OS.
+
+Collection: Simple Icons (https://github.com/simple-icons/simple-icons).
+Simple Icons contributors release the collection under CC0-1.0; see simple-icons-CC0.txt. Individual source artwork and trademarks retain their own terms. No endorsement or affiliation is implied.
+
+Debian Open Use Logo: Copyright (c) 1999 Software in the Public Interest, Inc.; created by Raul Silva. This asset and the color-only adaptation are distributed under CC-BY-SA-3.0. https://www.debian.org/logos/ ; full terms in host-icons-CC-BY-SA-3.0.txt.
+Rocky Linux: artwork from the Rocky Linux branding project (rocky-linux/branding), distributed under CC-BY-SA-4.0, including the color-only adaptation. Full terms in host-icons-CC-BY-SA-4.0.txt.
+Fedora and the Infinity design logo are trademarks of Red Hat, Inc. Fedora artwork is subject to https://docs.fedoraproject.org/en-US/project/brand/ and https://fedoraproject.org/wiki/Legal:Trademark_guidelines .
+Red Hat and the Red Hat logo are trademarks or registered trademarks of Red Hat, Inc. Brand standards: https://www.redhat.com/en/about/brand/standards/the-hat .
+Other product names and symbols are trademarks of their respective owners. They are used here as system identifiers, not as Termfaro branding.
+
+Per-asset sources (original SVG SHA-256 is before the documented color addition):
+
+ubuntu (Ubuntu)
+Simple Icons 16.36.0: https://raw.githubusercontent.com/simple-icons/simple-icons/16.36.0/icons/ubuntu.svg
+Original artwork reference: https://design.ubuntu.com/resources
+Upstream artwork terms: CC0-1.0 collection; original brand/trademark terms apply
+Original SVG SHA-256: b0aca674c881a07bb60b26afbcee07093ae419e29ee38e376f938817fa66ae03
+
+debian (Debian)
+Simple Icons 16.36.0: https://raw.githubusercontent.com/simple-icons/simple-icons/16.36.0/icons/debian.svg
+Original artwork reference: https://www.debian.org/logos
+Upstream artwork terms: CC-BY-SA-3.0
+Original SVG SHA-256: 8835536d63c80990f9c90c935982ba329d163e707c894278ca6bd73258d1962b
+
+centos (CentOS)
+Simple Icons 16.36.0: https://raw.githubusercontent.com/simple-icons/simple-icons/16.36.0/icons/centos.svg
+Original artwork reference: https://wiki.centos.org/ArtWork/Brand/Logo
+Upstream artwork terms: CC0-1.0 collection; original brand/trademark terms apply
+Original SVG SHA-256: 94a3ca4414ed77c8bdf1ff0bd6d40d64ac4e27bd863889af50044ab6167ce1fa
+
+raspberry-pi (Raspberry Pi)
+Simple Icons 16.36.0: https://raw.githubusercontent.com/simple-icons/simple-icons/16.36.0/icons/raspberrypi.svg
+Original artwork reference: https://www.raspberrypi.org/trademark-rules
+Upstream artwork terms: CC0-1.0 collection; original brand/trademark terms apply
+Original SVG SHA-256: ab35cdb6cfd69779dfa54c8f15f0ed3c514ff6c07f1c941dd47a61115a208c59
+
+opensuse (openSUSE)
+Simple Icons 16.36.0: https://raw.githubusercontent.com/simple-icons/simple-icons/16.36.0/icons/opensuse.svg
+Original artwork reference: https://github.com/openSUSE/artwork/blob/33e94aa76837c09f03d1712705949b71a246a53b/logos/buttons/button-colour.svg
+Upstream artwork terms: CC0-1.0 collection; original brand/trademark terms apply
+Original SVG SHA-256: 22f842b1d6b2cf32b7b1a569708c2ca73bd5cae627def4e45e15d07915f0d6bf
+
+suse (SUSE)
+Simple Icons 16.36.0: https://raw.githubusercontent.com/simple-icons/simple-icons/16.36.0/icons/suse.svg
+Original artwork reference: https://brand.suse.com
+Upstream artwork terms: CC0-1.0 collection; original brand/trademark terms apply
+Original SVG SHA-256: 718dd111e0c2553a1b7c86e8ef70db8f44bab7e001528b6c3fac6786fef19099
+
+fedora (Fedora)
+Simple Icons 16.36.0: https://raw.githubusercontent.com/simple-icons/simple-icons/16.36.0/icons/fedora.svg
+Original artwork reference: https://docs.fedoraproject.org/en-US/project/brand/
+Upstream artwork terms: custom — https://docs.fedoraproject.org/en-US/project/brand/
+Original SVG SHA-256: c234757373cab5ed80d7b2df8ff26ea039bcec16a9e9a47adbd29f5d0e94489a
+
+rocky-linux (Rocky Linux)
+Simple Icons 16.36.0: https://raw.githubusercontent.com/simple-icons/simple-icons/16.36.0/icons/rockylinux.svg
+Original artwork reference: https://github.com/rocky-linux/branding/blob/94e97dd30b87d909cc4f6a6838a2926f77f9ac47/logo/src/icon-black.svg
+Upstream artwork terms: CC-BY-SA-4.0
+Original SVG SHA-256: a65476b168c4ef14c6b743e7eb3875e56c9d60ca15bbaef57a72a6cdeab242d0
+
+almalinux (AlmaLinux)
+Simple Icons 16.36.0: https://raw.githubusercontent.com/simple-icons/simple-icons/16.36.0/icons/almalinux.svg
+Original artwork reference: https://almalinux.org
+Upstream artwork terms: CC0-1.0 collection; original brand/trademark terms apply
+Original SVG SHA-256: d31e95e025c2299efb0fcbf64965081c5815ae32a54ad39db20b0c16327a6ef6
+
+arch-linux (Arch Linux)
+Simple Icons 16.36.0: https://raw.githubusercontent.com/simple-icons/simple-icons/16.36.0/icons/archlinux.svg
+Original artwork reference: https://www.archlinux.org/art
+Upstream artwork terms: CC0-1.0 collection; original brand/trademark terms apply
+Original SVG SHA-256: 2b1d26b4a1194c40dc068b2aba4b3a5f9ea83b6a8f1da04c229d03fe80308bfa
+
+alpine-linux (Alpine Linux)
+Simple Icons 16.36.0: https://raw.githubusercontent.com/simple-icons/simple-icons/16.36.0/icons/alpinelinux.svg
+Original artwork reference: https://alpinelinux.org
+Upstream artwork terms: CC0-1.0 collection; original brand/trademark terms apply
+Original SVG SHA-256: d37d0a7873c65174308d63929f09ab93c3aaa7f5c5df79cdec4be532e015fc98
+
+redhat (Red Hat)
+Simple Icons 16.36.0: https://raw.githubusercontent.com/simple-icons/simple-icons/16.36.0/icons/redhat.svg
+Original artwork reference: https://www.redhat.com/en/about/brand/new-brand/details
+Upstream artwork terms: CC0-1.0 collection; original brand/trademark terms apply
+Original SVG SHA-256: 3d0e1854a9dad1a8ad11132843f522f948197ec0e0ee49b7a51d5fdf44230568
+
+linux (Linux)
+Simple Icons 16.36.0: https://raw.githubusercontent.com/simple-icons/simple-icons/16.36.0/icons/linux.svg
+Original artwork reference: https://www.linuxfoundation.org/the-linux-mark/
+Upstream artwork terms: CC0-1.0 collection; original brand/trademark terms apply
+Original SVG SHA-256: 7e55f2779ae11a83c9dad2d0414a65d8ca7867d0716ce58bfe41ed299ae1447f
+
+windows (Windows)
+Simple Icons 11.15.0: https://raw.githubusercontent.com/simple-icons/simple-icons/11.15.0/icons/windows11.svg
+Original artwork reference: https://commons.wikimedia.org/wiki/File:Windows_logo_-_2021_(Black).svg
+Upstream artwork terms: CC0-1.0 collection; original brand/trademark terms apply
+Original SVG SHA-256: 474ee3ca7e8a4cf7cd4d5073f0a88829e414c280551dfa612a74db5f37af5c5e
+
+macos (Apple)
+Simple Icons 16.36.0: https://raw.githubusercontent.com/simple-icons/simple-icons/16.36.0/icons/apple.svg
+Original artwork reference: https://www.apple.com
+Upstream artwork terms: CC0-1.0 collection; original brand/trademark terms apply
+Original SVG SHA-256: 2a1509dccd25e6d2bc7a11a8e52941077e1a48555e192ce638699b9f083c2a7c
+
+freebsd (FreeBSD)
+Simple Icons 16.36.0: https://raw.githubusercontent.com/simple-icons/simple-icons/16.36.0/icons/freebsd.svg
+Original artwork reference: https://www.freebsdfoundation.org/about/project/
+Upstream artwork terms: CC0-1.0 collection; original brand/trademark terms apply
+Original SVG SHA-256: 57c61b8658266e79ae3d753d367ebb56d5157e929fc72b2bc6ba7fe7a1059584

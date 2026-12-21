@@ -1,0 +1,39 @@
+.vnc-pane {
+  position: relative;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  place-items: center;
+  overflow: hidden;
+  background: var(--background);
+}
+
+.session-window-terminal > .vnc-pane {
+  height: 100%;
+}
+
+.vnc-pane canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  touch-action: none;
+}
+
+.vnc-pane canvas[hidden] {
+  display: none;
+}
+
+.vnc-status {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  width: min(300px, 90%);
+  padding: 16px;
+}
+
+.vnc-status > :nth-child(n + 3) {
+  grid-column: 1 / -1;
+}

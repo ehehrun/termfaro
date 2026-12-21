@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>连接你选择的局域网主机，或在你发起扫码传输时发现附近的 iPhone/iPad 并加密传送所选主机和凭据。</string>
+    <key>NSBonjourServices</key>
+    <array>
+        <string>_termfaro._tcp</string>
+    </array>
+</dict>
+</plist>

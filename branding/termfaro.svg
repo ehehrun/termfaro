@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" fill="none">
+  <defs>
+    <linearGradient id="tile" x1="124" y1="48" x2="884" y2="1010" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#24405A"/>
+      <stop offset="1" stop-color="#101B30"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="550" y1="426" x2="858" y2="426" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFE2A4"/>
+      <stop offset="1" stop-color="#FFE2A4" stop-opacity=".18"/>
+    </linearGradient>
+    <linearGradient id="red" x1="290" y1="235" x2="579" y2="706" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FF8568"/>
+      <stop offset="1" stop-color="#E44A3B"/>
+    </linearGradient>
+  </defs>
+  <rect x="24" y="24" width="976" height="976" rx="220" fill="url(#tile)"/>
+  <path d="M534 423L858 299V551L534 476Z" fill="url(#beam)"/>
+  <path d="M352 506H524L542 610L558 704L576 808H300L318 704L334 610Z" fill="#FFF2DC"/>
+  <path d="M334 610H542L558 704H318Z" fill="url(#red)"/>
+  <rect x="307" y="363" width="262" height="169" rx="32" fill="#FFF2DC"/>
+  <rect x="332" y="389" width="212" height="116" rx="16" fill="#14243A"/>
+  <path d="M367 416L404 446L367 476M441 476H506" stroke="#9BF2B6" stroke-width="25" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M279 364L420 234Q438 217 456 234L597 364Q607 375 591 385H285Q269 375 279 364Z" fill="url(#red)"/>
+  <path d="M269 795H607Q624 795 624 812V839H252V812Q252 795 269 795Z" fill="#D8E5F0"/>
+</svg>

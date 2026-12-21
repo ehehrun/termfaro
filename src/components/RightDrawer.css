@@ -1,0 +1,195 @@
+dialog.native-modal.right-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: 480px;
+  height: 100dvh;
+  max-width: 100vw;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-left: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--background);
+  color: var(--foreground);
+  box-shadow: -12px 0 40px rgb(0 0 0 / 10%);
+}
+
+dialog.native-modal.right-drawer[open] {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  animation: drawer-enter 160ms ease-out;
+}
+
+.drawer-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex: none;
+  min-height: 56px;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.drawer-header > div {
+  min-width: 0;
+  flex: 1;
+}
+
+.drawer-header h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.drawer-header p {
+  margin: 5px 0 0;
+  color: var(--secondary);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.drawer-header > .icon-button {
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+
+.drawer-content,
+.drawer-form {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.drawer-fields {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 16px;
+  min-width: 0;
+  min-height: 0;
+  padding: 20px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+.drawer-fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.drawer-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  color: var(--foreground);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.drawer-fields label input,
+.drawer-fields label select,
+.drawer-fields label textarea {
+  margin-top: 0;
+}
+
+.drawer-fields .form-row {
+  gap: 12px;
+}
+
+.drawer-fields p {
+  margin: 0;
+  line-height: 1.7;
+}
+
+.drawer-fields p.small {
+  font-size: 11px;
+}
+
+.drawer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex: none;
+  min-height: 54px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--line);
+  background: var(--background);
+}
+
+.settings-drawer .drawer-header {
+  align-items: center;
+  min-height: 48px;
+  padding: 10px 16px;
+}
+
+.settings-drawer .drawer-header h2 {
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.settings-drawer .drawer-fields {
+  gap: 12px;
+  padding: 14px 16px;
+}
+
+.settings-drawer .drawer-fieldset {
+  gap: 12px;
+}
+
+.settings-drawer .drawer-fields p {
+  line-height: 1.5;
+}
+
+.settings-drawer .drawer-actions {
+  min-height: 46px;
+  padding: 8px 16px;
+}
+
+.settings-drawer .button {
+  min-height: 28px;
+  padding: 3px 8px;
+}
+
+.settings-drawer .button.small {
+  min-height: 24px;
+  padding: 1px 6px;
+}
+
+.settings-drawer input:not([type="radio"]):not([type="checkbox"]),
+.settings-drawer select {
+  height: 28px;
+}
+
+@keyframes drawer-enter {
+  from {
+    transform: translateX(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.native-modal.right-drawer[open] {
+    animation: none;
+  }
+}

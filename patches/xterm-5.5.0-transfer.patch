@@ -1,0 +1,141 @@
+# Termfaro xterm.js 5.5.0 window-transfer checkpoint support.
+# Apply after xterm-5.5.0-input.patch; scripts/patch-xterm.mjs verifies source, runtime and typings hashes.
+# The shipped UMD receives the equivalent changes shown below.
+--- a/node_modules/@xterm/xterm/src/browser/public/Terminal.ts
++++ b/node_modules/@xterm/xterm/src/browser/public/Terminal.ts
+@@ -79,6 +79,8 @@
+   public get onTitleChange(): IEvent<string> { return this._core.onTitleChange; }
+   public get onWriteParsed(): IEvent<void> { return this._core.onWriteParsed; }
+ 
++  public get termfaroTransferState(): import('@xterm/xterm').ITermfaroTransferState { return (this._core as TerminalCore).termfaroTransferState; }
++  public termfaroRestoreCheckpoint(state: import('@xterm/xterm').ITermfaroTransferCheckpoint): void { (this._core as TerminalCore).termfaroRestoreCheckpoint(state); }
+   public get element(): HTMLElement | undefined { return this._core.element; }
+   public get parser(): IParser {
+     if (!this._parser) {
+--- a/node_modules/@xterm/xterm/src/browser/Terminal.ts
++++ b/node_modules/@xterm/xterm/src/browser/Terminal.ts
+@@ -1172,6 +1172,50 @@
+    *   - https://developer.mozilla.org/en-US/docs/Web/API/InputEvent
+    * @param ev The input event to be handled.
+    */
++  public get termfaroTransferState(): import('@xterm/xterm').ITermfaroTransferState {
++    const bufferState = (buffer: IBuffer): import('@xterm/xterm').ITermfaroBufferCheckpoint => ({
++      savedX: buffer.savedX, savedY: buffer.savedY,
++      savedCurAttrData: {
++        fg: buffer.savedCurAttrData.fg, bg: buffer.savedCurAttrData.bg,
++        extended: {
++          underlineStyle: buffer.savedCurAttrData.extended.underlineStyle,
++          underlineColor: buffer.savedCurAttrData.extended.underlineColor,
++          underlineVariantOffset: buffer.savedCurAttrData.extended.underlineVariantOffset,
++          urlId: buffer.savedCurAttrData.extended.urlId
++        }
++      },
++      tabs: { ...buffer.tabs }
++    });
++    return {
++      ready: this._inputHandler.isTransferReady,
++      composing: this._compositionHelper !== undefined && (this._compositionHelper.isComposing || this._compositionHelper.isSendingComposition),
++      charsetSupported: (this._charsetService as import('common/services/CharsetService').CharsetService).isDefault && this.buffers.normal.savedCharset === undefined && this.buffers.alt.savedCharset === undefined,
++      hasLinks: (this._oscLinkService as import('common/services/OscLinkService').OscLinkService).hasLinks || this._inputHandler.getAttrData().extended.urlId !== 0 || this.buffers.normal.savedCurAttrData.extended.urlId !== 0 || this.buffers.alt.savedCurAttrData.extended.urlId !== 0,
++      cursorHidden: this.coreService.isCursorHidden,
++      mouseEncoding: this.coreMouseService.activeEncoding,
++      normalScrollTop: this.buffers.normal.scrollTop,
++      normalScrollBottom: this.buffers.normal.scrollBottom,
++      alternateScrollTop: this.buffers.alt.scrollTop,
++      alternateScrollBottom: this.buffers.alt.scrollBottom,
++      checkpoint: { normal: bufferState(this.buffers.normal), alternate: bufferState(this.buffers.alt), joinState: this._inputHandler.transferJoinState, cursorInitialized: this.coreService.isCursorInitialized }
++    };
++  }
++
++  public termfaroRestoreCheckpoint(state: import('@xterm/xterm').ITermfaroTransferCheckpoint): void {
++    const restore = (buffer: IBuffer, saved: import('@xterm/xterm').ITermfaroBufferCheckpoint): void => {
++      buffer.savedX = saved.savedX; buffer.savedY = saved.savedY;
++      buffer.savedCurAttrData.fg = saved.savedCurAttrData.fg;
++      buffer.savedCurAttrData.bg = saved.savedCurAttrData.bg;
++      Object.assign(buffer.savedCurAttrData.extended, saved.savedCurAttrData.extended);
++      buffer.tabs = { ...saved.tabs };
++    };
++    restore(this.buffers.normal, state.normal);
++    restore(this.buffers.alt, state.alternate);
++    this._inputHandler.transferJoinState = state.joinState;
++    // Focus can initialize the receiving cursor while the snapshot is replayed.
++    this.coreService.isCursorInitialized ||= state.cursorInitialized;
++  }
++
+   protected _inputEvent(ev: InputEvent): boolean {
+     if (this.optionsService.rawOptions.screenReaderMode || ev.isComposing ||
+         this._compositionHelper!.isComposing || this._compositionHelper!.isSendingComposition) {
+--- a/node_modules/@xterm/xterm/src/common/InputHandler.ts
++++ b/node_modules/@xterm/xterm/src/common/InputHandler.ts
+@@ -127,6 +127,12 @@
+   protected _iconNameStack: string[] = [];
+ 
+   private _curAttrData: IAttributeData = DEFAULT_ATTR_DATA.clone();
++  public get isTransferReady(): boolean {
++    return !this._parseStack.paused && this._parser.currentState === 0 &&
++      this._utf8Decoder.interim[0] === 0 && this._stringDecoder.isComplete;
++  }
++  public get transferJoinState(): number { return this._parser.precedingJoinState; }
++  public set transferJoinState(value: number) { this._parser.precedingJoinState = value; }
+   public getAttrData(): IAttributeData { return this._curAttrData; }
+   private _eraseAttrDataInternal: IAttributeData = DEFAULT_ATTR_DATA.clone();
+ 
+--- a/node_modules/@xterm/xterm/src/common/input/TextDecoder.ts
++++ b/node_modules/@xterm/xterm/src/common/input/TextDecoder.ts
+@@ -48,6 +48,7 @@
+  */
+ export class StringToUtf32 {
+   private _interim: number = 0;
++  public get isComplete(): boolean { return this._interim === 0; }
+ 
+   /**
+    * Clears interim and resets decoder to clean state.
+--- a/node_modules/@xterm/xterm/src/common/services/CharsetService.ts
++++ b/node_modules/@xterm/xterm/src/common/services/CharsetService.ts
+@@ -14,6 +14,8 @@
+ 
+   private _charsets: (ICharset | undefined)[] = [];
+ 
++  public get isDefault(): boolean { return this.glevel === 0 && this._charsets.every(charset => charset === undefined); }
++
+   public reset(): void {
+     this.charset = undefined;
+     this._charsets = [];
+--- a/node_modules/@xterm/xterm/src/common/services/OscLinkService.ts
++++ b/node_modules/@xterm/xterm/src/common/services/OscLinkService.ts
+@@ -27,6 +27,8 @@
+   ) {
+   }
+ 
++  public get hasLinks(): boolean { return this._dataByLinkId.size !== 0; }
++
+   public registerLink(data: IOscLinkData): number {
+     const buffer = this._bufferService.buffer;
+ 
+--- a/node_modules/@xterm/xterm/typings/xterm.d.ts
++++ b/node_modules/@xterm/xterm/typings/xterm.d.ts
+@@ -778,7 +778,24 @@
+   /**
+    * The class that represents an xterm.js terminal.
+    */
++  export interface ITermfaroBufferCheckpoint {
++    savedX: number; savedY: number;
++    savedCurAttrData: { fg: number; bg: number; extended: { underlineStyle: number; underlineColor: number; underlineVariantOffset: number; urlId: number } };
++    tabs: { [column: number]: boolean | undefined };
++  }
++  export interface ITermfaroTransferCheckpoint {
++    normal: ITermfaroBufferCheckpoint; alternate: ITermfaroBufferCheckpoint; joinState: number; cursorInitialized: boolean;
++  }
++  export interface ITermfaroTransferState {
++    ready: boolean; composing: boolean; charsetSupported: boolean; hasLinks: boolean;
++    cursorHidden: boolean; mouseEncoding: string;
++    normalScrollTop: number; normalScrollBottom: number;
++    alternateScrollTop: number; alternateScrollBottom: number;
++    checkpoint: ITermfaroTransferCheckpoint;
++  }
+   export class Terminal implements IDisposable {
++    readonly termfaroTransferState: ITermfaroTransferState;
++    termfaroRestoreCheckpoint(state: ITermfaroTransferCheckpoint): void;
+     /**
+      * The element containing the terminal.
+      */

@@ -1,0 +1,124 @@
+dialog.native-modal.broadcast-command-panel {
+  position: fixed;
+  inset: auto 8px 8px;
+  width: calc(100vw - 16px);
+  max-width: calc(100vw - 16px);
+  max-height: 60dvh;
+  margin: 0 auto;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--foreground);
+  box-shadow: 0 -6px 28px rgb(0 0 0 / 12%);
+}
+
+dialog.native-modal.broadcast-command-panel::backdrop {
+  background: transparent;
+}
+
+.broadcast-command-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px;
+}
+
+.broadcast-command-heading,
+.broadcast-command-heading > div,
+.broadcast-command-entry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.broadcast-command-heading {
+  justify-content: space-between;
+}
+
+.broadcast-command-heading h2 {
+  margin: 0;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.broadcast-command-description {
+  margin: 0;
+  color: var(--secondary);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.broadcast-command-entry > input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.broadcast-command-entry > button {
+  flex: none;
+}
+
+.broadcast-command-targets {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.broadcast-command-targets > legend {
+  margin-bottom: 6px;
+  padding: 0;
+  color: var(--secondary);
+  font-size: 11px;
+}
+
+.broadcast-command-targets > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 24dvh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+.broadcast-command-targets label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  color: var(--foreground);
+  font-size: 11px;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.broadcast-command-targets label > input {
+  flex: none;
+  margin: 0;
+}
+
+.broadcast-command-targets label > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.broadcast-command-error {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,23 @@
+.session-title-editor {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: 26px;
+  margin: 0;
+  padding: 3px 6px;
+  border: 1px solid var(--focus);
+  border-radius: 4px;
+  background: var(--canvas);
+  color: var(--foreground);
+  font-size: 12px;
+  line-height: 18px;
+  outline: none;
+  -webkit-user-select: text;
+  user-select: text;
+  cursor: text;
+}
+
+.session-title-editor:focus {
+  border-color: var(--focus);
+  outline: none;
+}

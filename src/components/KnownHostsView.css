@@ -1,0 +1,203 @@
+.known-hosts-toolbar,
+.known-hosts-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.known-hosts-search {
+  flex: 1;
+  position: relative;
+  min-width: min(160px, 100%);
+}
+
+.known-hosts-search > svg {
+  position: absolute;
+  left: 10px;
+  color: var(--secondary);
+  pointer-events: none;
+}
+
+.known-hosts-search > input {
+  margin: 0;
+  padding-left: 32px;
+}
+
+.known-hosts-toolbar > button {
+  flex: none;
+}
+
+.known-hosts-toolbar > .view-switch {
+  flex: none;
+}
+
+.known-hosts-status {
+  margin: 0;
+}
+
+.known-hosts-files {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.known-hosts-view .known-hosts-path {
+  margin: 0 0 8px;
+  color: var(--secondary);
+  font-size: 11px;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.known-hosts-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: left;
+}
+
+.known-hosts-table th,
+.known-hosts-table td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+.known-hosts-table th {
+  color: var(--secondary);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.known-hosts-table th:first-child {
+  width: 32%;
+}
+
+.known-hosts-table th:nth-child(2) {
+  width: 18%;
+}
+
+.known-hosts-table th:last-child {
+  width: 42px;
+}
+
+.known-hosts-table th:first-child,
+.known-hosts-table td:first-child {
+  padding-left: 0;
+}
+
+.known-hosts-table th:last-child,
+.known-hosts-table td:last-child {
+  padding-right: 0;
+}
+
+.known-hosts-path code,
+.known-hosts-table code {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.known-hosts-table code {
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.known-hosts-table .tag {
+  display: inline-block;
+  margin: 4px 0 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.known-hosts-table.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  align-items: start;
+  gap: 10px;
+}
+
+.known-hosts-table.grid > tbody {
+  display: block;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.known-hosts-table.grid > tbody > tr:first-child {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 24px;
+  align-items: start;
+  gap: 5px 8px;
+  padding: 10px;
+}
+
+.known-hosts-table.grid td {
+  display: block;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.known-hosts-table.grid > tbody > tr:first-child > td:first-child {
+  grid-column: 1;
+  font-weight: 600;
+}
+
+.known-hosts-table.grid > tbody > tr:first-child > td:nth-child(2) {
+  grid-column: 1;
+  color: var(--secondary);
+}
+
+.known-hosts-table.grid > tbody > tr:first-child > td:nth-child(3) {
+  grid-column: 1 / -1;
+}
+
+.known-hosts-table.grid > tbody > tr:first-child > td:last-child {
+  grid-column: 2;
+  grid-row: 1 / 3;
+}
+
+.known-hosts-table.grid > tbody > tr + tr {
+  display: block;
+  padding: 0 10px 10px;
+}
+
+.known-hosts-table.grid .known-hosts-delete {
+  flex-wrap: wrap;
+}
+
+.known-hosts-table.grid .known-hosts-delete > span {
+  flex-basis: 100%;
+}
+
+.known-hosts-delete > span {
+  flex: 1;
+  min-width: 120px;
+}
+
+.known-hosts-delete small {
+  display: block;
+  margin-top: 3px;
+  color: var(--secondary);
+  font-size: 11px;
+}
+
+.known-hosts-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 40px 20px;
+  color: var(--secondary);
+  text-align: center;
+}
+
+.known-hosts-empty p {
+  margin: 0;
+  font-size: 12px;
+}

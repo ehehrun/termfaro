@@ -1,0 +1,155 @@
+dialog.native-modal.snippet-run-dialog {
+  width: min(440px, calc(100vw - 32px));
+  max-height: min(680px, calc(100dvh - 32px));
+  padding: 0;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+dialog.native-modal.snippet-run-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.snippet-run-heading,
+.snippet-run-heading > div,
+.snippet-run-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.snippet-run-heading {
+  flex: none;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.snippet-run-heading h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.snippet-run-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
+  padding: 14px;
+  overflow-y: auto;
+}
+
+.snippet-run-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+
+.snippet-run-content > p {
+  margin: 0;
+}
+
+.snippet-run-search {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 8px;
+  margin: 0;
+  padding-left: 9px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--canvas);
+  color: var(--tertiary);
+}
+
+.snippet-run-search > input {
+  min-width: 0;
+  flex: 1;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.snippet-run-hosts {
+  min-width: 0;
+  max-height: 320px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+.snippet-run-host {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  margin: 0;
+  padding: 6px 9px;
+  color: var(--foreground);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.snippet-run-host:hover:not(.is-unavailable) {
+  background: var(--hover);
+}
+
+.snippet-run-host.is-selected {
+  background: var(--accent-soft);
+}
+
+.snippet-run-host.is-unavailable {
+  color: var(--tertiary);
+  cursor: default;
+}
+
+.snippet-run-host > input {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.snippet-run-host > svg,
+.snippet-run-host > span[aria-hidden="true"] {
+  flex: none;
+}
+
+.snippet-run-host > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.snippet-run-empty {
+  margin: 0;
+  padding: 12px 9px;
+}
+
+.snippet-run-actions {
+  flex: none;
+  padding: 12px 14px;
+  border-top: 1px solid var(--line);
+}
+
+.snippet-run-selection {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--secondary);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

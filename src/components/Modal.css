@@ -1,0 +1,22 @@
+dialog.native-modal {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  max-width: calc(100vw - 48px);
+  max-height: calc(100dvh - 48px);
+  overflow: visible;
+}
+
+dialog.native-modal::backdrop {
+  background: var(--modal-backdrop);
+}
+
+dialog.native-modal > .modal,
+dialog.native-modal > .lv-editor {
+  max-width: calc(100vw - 48px);
+}
+
+dialog.native-modal > .lv-editor {
+  margin: 0;
+}

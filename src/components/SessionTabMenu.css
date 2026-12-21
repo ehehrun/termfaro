@@ -1,0 +1,75 @@
+.session-menu-dismiss {
+  position: fixed;
+  inset: 0;
+  z-index: 140;
+}
+.session-tab-menu {
+  position: fixed;
+  z-index: 141;
+  min-width: 200px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-raised);
+  color: var(--foreground);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 14%);
+}
+.session-tab-menu button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 32px;
+  padding: 5px 9px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  font-size: 12px;
+}
+.session-tab-menu button:hover:not(:disabled),
+.session-tab-menu button:focus-visible {
+  background: var(--hover);
+  outline: none;
+}
+.session-tab-menu button.danger-text {
+  color: var(--danger);
+}
+.session-tab-menu [role="separator"] {
+  height: 1px;
+  margin: 4px 5px;
+  background: var(--line);
+}
+.session-group-count {
+  font-size: 10px;
+  color: var(--secondary);
+  font-variant-numeric: tabular-nums;
+}
+.session-tab-drag {
+  position: fixed;
+  z-index: 150;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 240px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface-raised);
+  color: var(--foreground);
+  font-size: 12px;
+  pointer-events: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.workspace-tab-edit {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 7px;
+  min-width: 0;
+  height: 28px;
+  padding: 0 8px;
+}

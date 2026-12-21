@@ -1,0 +1,84 @@
+.choice-field,
+.choice-field-select {
+  min-width: 0;
+  margin: 0;
+}
+
+.choice-field {
+  padding: 0;
+  border: 0;
+}
+
+.choice-field > legend {
+  margin-bottom: 6px;
+  padding: 0;
+  color: var(--foreground);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.choice-field-options {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, var(--choice-min-width, 112px)), 1fr)
+  );
+  gap: 5px;
+}
+
+.choice-field .choice-card {
+  position: relative;
+  min-width: 0;
+  margin: 0;
+}
+
+.choice-card > span {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 29px;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--secondary);
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+  font-size: 11px;
+  line-height: 1.35;
+  text-align: center;
+  overflow-wrap: anywhere;
+  transition:
+    background-color 120ms,
+    border-color 120ms,
+    box-shadow 180ms ease-out;
+}
+
+.choice-card > input:enabled:not(:checked) + span:hover {
+  background: var(--hover);
+  color: var(--foreground);
+}
+
+.choice-card > input:checked + span {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.choice-card > input:enabled + span:active {
+  box-shadow: var(--press-shadow);
+  transition-duration: 120ms, 120ms, 60ms;
+}
+
+.choice-card > input:focus-visible + span {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.choice-card > input:disabled + span {
+  cursor: default;
+  opacity: 0.55;
+}

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/vnd.termfaro.backup">
+    <comment>Termfaro Encrypted Backup</comment>
+    <comment xml:lang="zh-CN">Termfaro 加密备份</comment>
+    <glob pattern="*.tto"/>
+  </mime-type>
+  <mime-type type="application/vnd.termato.backup">
+    <comment>Termfaro Legacy Backup</comment>
+    <glob pattern="*.termato"/>
+  </mime-type>
+</mime-info>

@@ -1,0 +1,234 @@
+.storage-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.storage-settings-form,
+.storage-settings-fields,
+.storage-settings-fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.storage-settings-fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.storage-settings label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+}
+
+.storage-settings label input {
+  margin-top: 0;
+}
+
+.storage-settings p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.storage-settings p.small {
+  font-size: 11px;
+}
+
+.storage-settings-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.storage-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.storage-section h3 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.storage-session-lock {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.storage-session-lock-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.storage-encryption-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+}
+
+.storage-encryption-note > svg,
+.storage-locked-note > svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--secondary);
+}
+
+.storage-encryption-note p {
+  color: var(--secondary);
+  font-size: 11px;
+}
+
+.storage-protection-options {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.storage-protection-options legend {
+  margin-bottom: 6px;
+  padding: 0;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.storage-settings .storage-protection-option {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--background);
+  cursor: pointer;
+  transition:
+    background-color 0.12s,
+    border-color 0.12s,
+    box-shadow 180ms ease-out;
+}
+
+.storage-protection-option.is-selected {
+  background: var(--accent-soft);
+}
+
+.storage-protection-option:not(.is-selected):has(> input:enabled):hover {
+  border-color: color-mix(in srgb, var(--line) 70%, var(--foreground));
+  background: var(--hover);
+}
+
+.storage-protection-option:has(> input:enabled):active {
+  box-shadow: var(--press-shadow);
+  transition-duration: 120ms, 120ms, 60ms;
+}
+
+.storage-protection-option:has(> input:disabled) {
+  cursor: default;
+}
+
+.storage-settings .storage-protection-option > input {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin: 2px 0 0;
+  padding: 0;
+  accent-color: var(--accent);
+}
+
+.storage-protection-option strong,
+.storage-protection-option small {
+  display: block;
+}
+
+.storage-protection-option strong {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.storage-protection-option small {
+  margin-top: 2px;
+  color: var(--secondary);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.storage-directory-input,
+.storage-current-directory code {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 11px;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.storage-directory-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.storage-current-directory {
+  color: var(--secondary);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.storage-locked-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.storage-locked-note strong {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.storage-settings .storage-locked-note p {
+  margin: 4px 0 10px;
+  color: var(--secondary);
+  font-size: 11px;
+}
+
+.storage-save-status {
+  color: var(--success);
+  font-size: 12px;
+}
+
+.storage-warning {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--foreground);
+  background: var(--surface);
+  font-size: 12px;
+}
+
+.storage-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}

@@ -1,0 +1,230 @@
+.health-scan-editor .drawer-fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.health-scan-editor label {
+  margin: 0;
+  font-size: 12px;
+}
+
+.health-scan-editor .health-scan-host-row,
+.health-scan-editor .health-check-toggle {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+.health-scan-editor input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  padding: 0;
+  margin: 0;
+}
+
+.health-scan-section {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.health-scan-section > legend,
+.health-scan-section > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  margin-bottom: 8px;
+  color: var(--foreground);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.health-scan-section .small {
+  margin: 5px 0 8px;
+}
+
+.health-scan-host-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.health-scan-host-tools > input {
+  flex: 1 1 140px;
+  min-width: 0;
+}
+
+.health-scan-group-choice.choice-field-select {
+  width: 140px;
+  max-width: 100%;
+}
+
+.health-scan-host-tools:has(> .choice-field) > input {
+  flex-basis: 100%;
+}
+
+.health-scan-group-choice.choice-field {
+  flex: 1;
+}
+
+.health-scan-group-choice .choice-field-options {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.health-scan-host-list {
+  max-height: 220px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  scrollbar-width: thin;
+}
+
+.health-scan-host-row,
+.health-scan-missing-host {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 38px;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+}
+
+.health-scan-host-list > :last-child {
+  border-bottom: 0;
+}
+
+.health-scan-host-name,
+.health-scan-missing-host > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.health-scan-host-row {
+  cursor: pointer;
+  text-align: left;
+}
+
+.health-scan-host-row:hover,
+.health-scan-host-row.is-selected {
+  background: var(--hover);
+}
+
+.health-scan-host-icon {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.health-scan-host-row small {
+  flex: none;
+  color: var(--secondary);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.health-scan-missing-host {
+  color: var(--warning);
+}
+
+.health-thresholds {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.health-thresholds th,
+.health-thresholds td {
+  padding: 4px;
+  text-align: left;
+}
+
+.health-thresholds th {
+  color: var(--secondary);
+  font-weight: 500;
+}
+
+.health-thresholds th:first-child,
+.health-thresholds td:first-child {
+  padding-left: 0;
+}
+
+.health-thresholds input[type="number"] {
+  width: 90px;
+  max-width: 100%;
+}
+
+.health-check-toggle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+}
+
+.health-check-toggle input {
+  margin: 0;
+}
+
+.health-check-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+  margin-top: 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.health-scan-editor textarea {
+  min-height: 60px;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 11px;
+}
+
+.health-check-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.health-scan-override {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+
+.health-override-actions {
+  margin-top: 8px;
+}
+
+.health-port-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.health-port-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.health-port-row input {
+  width: 105px;
+}

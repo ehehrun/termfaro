@@ -1,0 +1,159 @@
+.serial-connection-editor input {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.serial-port-control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.serial-port-control input {
+  flex: 1;
+  min-width: 0;
+}
+
+.serial-connection-editor .field-hint {
+  margin-left: 0;
+}
+
+.serial-baud-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.serial-baud-control {
+  position: relative;
+  min-width: 0;
+}
+
+.serial-baud-control input {
+  padding-right: 36px;
+}
+
+.serial-baud-toggle {
+  position: absolute;
+  inset: 1px 1px 1px auto;
+  display: grid;
+  width: 32px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--line);
+  border-radius: 0 5px 5px 0;
+  background: transparent;
+  color: var(--secondary);
+}
+
+.serial-baud-toggle:hover:not(:disabled),
+.serial-baud-toggle[aria-expanded="true"] {
+  background: var(--accent-soft);
+  color: var(--foreground);
+}
+
+.serial-baud-options {
+  position: absolute;
+  z-index: 2;
+  inset: calc(100% + 4px) 0 auto;
+  max-height: 224px;
+  padding: 4px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 12%);
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+.serial-baud-options button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--foreground);
+  font-size: 12px;
+  text-align: left;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.serial-baud-options button[data-active="true"] {
+  background: var(--accent-soft);
+}
+
+.serial-advanced {
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.serial-advanced summary {
+  color: var(--foreground);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.serial-advanced-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 14px;
+}
+
+.serial-advanced-fields .choice-field {
+  --choice-min-width: 56px;
+}
+
+.serial-option-field {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  color: var(--foreground);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.serial-segments {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.serial-segments button {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--secondary);
+  font-size: 11px;
+}
+
+.drawer-fields .serial-echo-option {
+  flex-direction: row;
+  align-items: center;
+  gap: 7px;
+}
+
+.serial-connection-editor .drawer-actions {
+  flex-wrap: wrap;
+}

@@ -1,0 +1,59 @@
+name: Termfaro
+options:
+  minimumXcodeGenVersion: 2.45.0
+  deploymentTarget:
+    iOS: "16.0"
+packages:
+  SwiftTerm:
+    url: https://github.com/migueldeicaza/SwiftTerm.git
+    exactVersion: 1.19.0
+  CSSH2:
+    path: Packages/CSSH2
+targets:
+  Termfaro:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    info:
+      path: .build/Termfaro-Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSBonjourServices:
+          - _termfaro._tcp
+    sources:
+      - path: Sources
+      - path: Resources
+    dependencies:
+      - package: SwiftTerm
+      - package: CSSH2
+    settings:
+      base:
+        # Keep the installed app's sandbox identity through the brand rename.
+        PRODUCT_BUNDLE_IDENTIFIER: termato.kodify.vip
+        PRODUCT_NAME: Termfaro
+        SWIFT_VERSION: "5.0"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Termfaro
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.developer-tools
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: "连接你选择的局域网 SSH 服务器，或发现附近的 Mac 并一次性加密导入所选主机和凭据。"
+        INFOPLIST_KEY_NSCameraUsageDescription: "扫描电脑 Termfaro 的二维码，建立一次性加密导入连接。"
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SUPPORTS_MACCATALYST: NO
+        CODE_SIGN_STYLE: Automatic
+        MARKETING_VERSION: "0.1.111"
+        CURRENT_PROJECT_VERSION: "112"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+schemes:
+  Termfaro:
+    build:
+      targets:
+        Termfaro: all
+    run:
+      config: Debug
+    archive:
+      config: Release

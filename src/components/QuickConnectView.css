@@ -1,0 +1,221 @@
+.modal.quick-connect-dialog {
+  display: flex;
+  flex-direction: column;
+  width: 720px;
+  max-height: min(560px, calc(100dvh - 48px));
+  padding: 0;
+  overflow: hidden;
+}
+
+.quick-connect-heading {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.quick-connect-dialog .quick-connect-heading h2 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.quick-connect-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+  padding: 16px;
+}
+
+.quick-connect-form {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  width: 100%;
+}
+
+.quick-connect-address {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--canvas);
+  color: var(--secondary);
+}
+
+.quick-connect-address:focus-within {
+  border-color: var(--focus);
+  outline: 1px solid var(--focus);
+}
+
+.quick-connect-address input {
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: 13px;
+}
+
+.quick-connect-address input:focus {
+  border: 0;
+  outline: 0;
+}
+
+.quick-connect-submit {
+  flex: none;
+  min-height: 36px;
+  padding: 6px 14px;
+}
+
+.quick-connect-toolbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 48px;
+  margin-top: 12px;
+}
+
+.quick-connect-dialog .quick-connect-toolbar h2 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  color: var(--foreground);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.quick-connect-count {
+  min-width: 19px;
+  padding: 0 5px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--secondary);
+  font-size: 10px;
+  line-height: 17px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.quick-connect-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.quick-connect-hosts {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  border-top: 1px solid var(--line);
+  list-style: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+.quick-connect-host {
+  display: grid;
+  grid-template-columns:
+    28px minmax(120px, 1fr) minmax(160px, 1.3fr) minmax(80px, 0.6fr)
+    16px;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  padding: 7px 8px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+}
+
+.quick-connect-host:hover:not(:disabled) {
+  background: var(--hover);
+}
+
+.quick-connect-host:focus-visible {
+  outline-offset: -2px;
+}
+
+.quick-connect-host-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  color: var(--secondary);
+}
+
+.quick-connect-host-name,
+.quick-connect-host-address,
+.quick-connect-host-group {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.quick-connect-host-name {
+  color: var(--foreground);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.quick-connect-host-address {
+  color: var(--secondary);
+  font:
+    11px/1.5 ui-monospace,
+    SFMono-Regular,
+    Consolas,
+    monospace;
+}
+
+.quick-connect-host-group {
+  color: var(--secondary);
+  font-size: 11px;
+  text-align: right;
+}
+
+.quick-connect-host-arrow {
+  color: var(--tertiary);
+}
+
+.quick-connect-empty {
+  margin: 0;
+  padding: 18px 8px;
+  border-top: 1px solid var(--line);
+  color: var(--secondary);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+@media (max-width: 720px) {
+  .quick-connect-toolbar {
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 10px 0;
+  }
+
+  .quick-connect-host {
+    grid-template-columns: 28px minmax(90px, 0.8fr) minmax(120px, 1fr) 16px;
+  }
+
+  .quick-connect-host-group {
+    display: none;
+  }
+}

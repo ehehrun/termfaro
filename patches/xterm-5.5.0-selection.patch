@@ -1,0 +1,161 @@
+# Termfaro xterm.js 5.5.0 local mouse selection and final endpoint corrections.
+# Applied after input/transfer patches by scripts/patch-xterm.mjs, preserving the 0.1.75 selection stage.
+# The shipped UMD receives the equivalent source changes below; all stages use exact SHA-256 hashes.
+# termfaroMouseSelection is opt-in: primary drag selects locally; Alt/Option sends application mouse events.
+--- a/node_modules/@xterm/xterm/src/browser/services/SelectionService.ts
++++ b/node_modules/@xterm/xterm/src/browser/services/SelectionService.ts
+@@ -107,6 +107,7 @@
+   private _workCell: CellData = new CellData();
+ 
+   private _mouseDownTimeStamp: number = 0;
++  private _lastMousePosition: Pick<MouseEvent, 'clientX' | 'clientY'> | undefined;
+   private _oldHasSelection: boolean = false;
+   private _oldSelectionStart: [number, number] | undefined = undefined;
+   private _oldSelectionEnd: [number, number] | undefined = undefined;
+@@ -386,7 +387,7 @@
+    * Gets the 0-based [x, y] buffer coordinates of the current mouse event.
+    * @param event The mouse event.
+    */
+-  private _getMouseBufferCoords(event: MouseEvent): [number, number] | undefined {
++  private _getMouseBufferCoords(event: Pick<MouseEvent, 'clientX' | 'clientY'>): [number, number] | undefined {
+     const coords = this._mouseService.getCoords(event, this._screenElement, this._bufferService.cols, this._bufferService.rows, true);
+     if (!coords) {
+       return undefined;
+@@ -406,7 +407,7 @@
+    * terminal the mouse is.
+    * @param event The mouse event.
+    */
+-  private _getMouseEventScrollAmount(event: MouseEvent): number {
++  private _getMouseEventScrollAmount(event: Pick<MouseEvent, 'clientX' | 'clientY'>): number {
+     let offset = getCoordsRelativeToElement(this._coreBrowserService.window, event, this._screenElement)[1];
+     const terminalHeight = this._renderService.dimensions.css.canvas.height;
+     if (offset >= 0 && offset <= terminalHeight) {
+@@ -427,6 +428,9 @@
+    * @param event The mouse event.
+    */
+   public shouldForceSelection(event: MouseEvent): boolean {
++    if (this._optionsService.rawOptions.termfaroMouseSelection) {
++      return event.button === 0 && !event.altKey;
++    }
+     if (Browser.isMac) {
+       return event.altKey && this._optionsService.rawOptions.macOptionClickForcesSelection;
+     }
+@@ -466,8 +470,9 @@
+ 
+     // Reset drag scroll state
+     this._dragScrollAmount = 0;
++    this._lastMousePosition = { clientX: event.clientX, clientY: event.clientY };
+ 
+-    if (this._enabled && event.shiftKey) {
++    if ((this._enabled || this._optionsService.rawOptions.termfaroMouseSelection) && event.shiftKey) {
+       this._handleIncrementalClick(event);
+     } else {
+       if (event.detail === 1) {
+@@ -499,6 +504,7 @@
+    * Removes the listeners that are registered when mousedown is triggered.
+    */
+   private _removeMouseDownListeners(): void {
++    this._lastMousePosition = undefined;
+     if (this._screenElement.ownerDocument) {
+       this._screenElement.ownerDocument.removeEventListener('mousemove', this._mouseMoveListener);
+       this._screenElement.ownerDocument.removeEventListener('mouseup', this._mouseUpListener);
+@@ -594,12 +600,17 @@
+     // currently being made, we should stop propagation to prevent mouse events
+     // to be sent to the pty.
+     event.stopImmediatePropagation();
++    this._updateSelection(event);
++  }
+ 
++  private _updateSelection(event: MouseEvent): void {
+     // Do nothing if there is no selection start, this can happen if the first
+     // click in the terminal is an incremental click
+     if (!this._model.selectionStart) {
+       return;
+     }
++
++    this._lastMousePosition = { clientX: event.clientX, clientY: event.clientY };
+ 
+     // Record the previous position so we know whether to redraw the selection
+     // at the end.
+@@ -693,11 +704,26 @@
+    * @param event The mouseup event.
+    */
+   private _handleMouseUp(event: MouseEvent): void {
++    if (event.button !== 0) {
++      return;
++    }
+     const timeElapsed = event.timeStamp - this._mouseDownTimeStamp;
++    // Mouseup can carry a newer endpoint than the last delivered mousemove.
++    // Project both positions now so autoscroll and sub-cell jitter keep click selections intact.
++    if (this._lastMousePosition) {
++      const coordinates = this._getMouseBufferCoords(event);
++      const previousCoordinates = this._getMouseBufferCoords(this._lastMousePosition);
++      if (coordinates && previousCoordinates &&
++          (coordinates[0] !== previousCoordinates[0] || coordinates[1] !== previousCoordinates[1] ||
++           Math.sign(this._getMouseEventScrollAmount(event)) !== Math.sign(this._getMouseEventScrollAmount(this._lastMousePosition)))) {
++        this._updateSelection(event);
++      }
++    }
+ 
+     this._removeMouseDownListeners();
+ 
+-    if (this.selectionText.length <= 1 && timeElapsed < ALT_CLICK_MOVE_CURSOR_TIME && event.altKey && this._optionsService.rawOptions.altClickMovesCursor) {
++    if (this.selectionText.length <= 1 && timeElapsed < ALT_CLICK_MOVE_CURSOR_TIME && event.altKey && this._optionsService.rawOptions.altClickMovesCursor &&
++        (!this._optionsService.rawOptions.termfaroMouseSelection || this._enabled)) {
+       if (this._bufferService.buffer.ybase === this._bufferService.buffer.ydisp) {
+         const coordinates = this._mouseService.getCoords(
+           event,
+--- a/node_modules/@xterm/xterm/src/browser/Terminal.ts
++++ b/node_modules/@xterm/xterm/src/browser/Terminal.ts
+@@ -670,7 +670,7 @@
+         button: but,
+         action,
+         ctrl: ev.ctrlKey,
+-        alt: ev.altKey,
++        alt: ev.altKey && (!self.optionsService.rawOptions.termfaroMouseSelection || but === CoreMouseButton.WHEEL),
+         shift: ev.shiftKey
+       });
+     }
+@@ -712,8 +712,8 @@
+         }
+       },
+       mousemove: (ev: MouseEvent) => {
+-        // deal only with move without any button
+-        if (!ev.buttons) {
++        // Unmodified hover must not clear a local selection through a remote mouse report.
++        if (!ev.buttons && (!this.optionsService.rawOptions.termfaroMouseSelection || ev.altKey)) {
+           sendEvent(ev);
+         }
+       }
+--- a/node_modules/@xterm/xterm/src/common/services/OptionsService.ts
++++ b/node_modules/@xterm/xterm/src/common/services/OptionsService.ts
+@@ -38,6 +38,7 @@
+   smoothScrollDuration: 0,
+   macOptionIsMeta: false,
+   macOptionClickForcesSelection: false,
++  termfaroMouseSelection: false,
+   minimumContrastRatio: 1,
+   disableStdin: false,
+   allowProposedApi: false,
+--- a/node_modules/@xterm/xterm/src/common/services/Services.ts
++++ b/node_modules/@xterm/xterm/src/common/services/Services.ts
+@@ -233,6 +233,7 @@
+   logger?: ILogger | null;
+   macOptionIsMeta?: boolean;
+   macOptionClickForcesSelection?: boolean;
++  termfaroMouseSelection?: boolean;
+   minimumContrastRatio?: number;
+   rescaleOverlappingGlyphs?: boolean;
+   rightClickSelectsWord?: boolean;
+--- a/node_modules/@xterm/xterm/typings/xterm.d.ts
++++ b/node_modules/@xterm/xterm/typings/xterm.d.ts
+@@ -197,6 +197,9 @@
+      */
+     macOptionClickForcesSelection?: boolean;
+ 
++    /** Prefer local primary-button selection; Alt/Option sends application mouse events. */
++    termfaroMouseSelection?: boolean;
++
+     /**
+      * The minimum contrast ratio for text in the terminal, setting this will
+      * change the foreground color dynamically depending on whether the contrast

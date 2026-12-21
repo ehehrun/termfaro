@@ -1,0 +1,53 @@
+{
+  "sessionId": "00112233445566778899aabbccddeeff",
+  "serverPrivateKeyHex": "0000000000000000000000000000000000000000000000000000000000000001",
+  "clientPrivateKeyHex": "0000000000000000000000000000000000000000000000000000000000000002",
+  "serverPublicKey": "BGsX0fLhLEJH-Lzm5WOkQPJ3A32BLeszoPShOUXYmMKWT-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU",
+  "clientPublicKey": "BHzyexiNA09-ilI4AwS1GsPAiWnid_IbNaYLSPxHZpl4B3dVENuO0EApPZrGn3Qw27p9reY86YIpngS3nSJ4c9E",
+  "sharedSecretHex": "7cf27b188d034f7e8a52380304b51ac3c08969e277f21b35a60b48fc47669978",
+  "baseHex": "5465726d6661726f207472616e73666572207632006170706c65506565720000112233445566778899aabbccddeeff046b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c2964fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5047cf27b188d034f7e8a52380304b51ac3c08969e277f21b35a60b48fc4766997807775510db8ed040293d9ac69f7430dbba7dade63ce982299e04b79d227873d1",
+  "keyHex": "321eb3109b37953971c752f8243387f4b11ccb7ae4ed2d6ab63db1b53112de46",
+  "code": "737695",
+  "qr": "termfaro://transfer?v=2&transport=applePeer&id=00112233445566778899aabbccddeeff&publicKey=BGsX0fLhLEJH-Lzm5WOkQPJ3A32BLeszoPShOUXYmMKWT-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU",
+  "payload": {
+    "version": 1,
+    "hosts": [
+      {
+        "id": "host-one",
+        "name": "Transfer test",
+        "hostname": "192.168.1.5",
+        "port": 22,
+        "username": "original-user",
+        "group": "Servers",
+        "tags": [
+          "test"
+        ],
+        "identityFile": "",
+        "credentialId": "password-one",
+        "proxyJump": "",
+        "note": "Original fields",
+        "favorite": true
+      }
+    ],
+    "credentials": [
+      {
+        "kind": "password",
+        "id": "password-one",
+        "name": "Saved login",
+        "username": "login-user"
+      }
+    ],
+    "passwords": {
+      "password-one": "test-only-password"
+    },
+    "private_keys": {}
+  },
+  "plaintext": "{\"version\":1,\"hosts\":[{\"id\":\"host-one\",\"name\":\"Transfer test\",\"hostname\":\"192.168.1.5\",\"port\":22,\"username\":\"original-user\",\"group\":\"Servers\",\"tags\":[\"test\"],\"identityFile\":\"\",\"credentialId\":\"password-one\",\"proxyJump\":\"\",\"note\":\"Original fields\",\"favorite\":true}],\"credentials\":[{\"kind\":\"password\",\"id\":\"password-one\",\"name\":\"Saved login\",\"username\":\"login-user\"}],\"passwords\":{\"password-one\":\"test-only-password\"},\"private_keys\":{}}",
+  "helloProofHex": "000102030405060708090a0beaf649ad6a2086c78f5460e55883f5f9",
+  "payloadFrameHex": "0c0d0e0f10111213141516175dd20ad9316b8ab8ea177e4d1cbeda6631e89a6600c71385e311582ad1a2aaa657f9a22612201cd300ef4d4715f6aef0b86e35358c8f1148c6633883068fe9b1ec0352a4f7b68977708f790f779438a84778481b42ff6caf11dedbd50d5b701e4483949be5673ca34d5f35b6aae952bd050dd6006080ad193b404e692a83e425df200ef9f8a7ad8542ca1389ad65608823308ff788d7f5fa8d465a0d5344db06936093c4a39216cb361cdbf7f9e84388f3b02d7bab0790f03e0b7bf458361252ca01939b5385acc34717fda892131548630c4279f1714c1fa2cb3febb358e29d7dab3f6175b4f3f8f7f79a1eba3ed660fb63e922781100e058d4b32b52a1bc3ee6aa3ed9d8e50fd3d22b0d90938e81f1a2f465a2b47499f1585f54ace86ff6793f453a96f44a3dbbc225c813007f5a50e2bf7354661d241e869fef5b3d7a6095a41e6b67d69d41dc1dca73cbe52d63af4ea888b230f276a703c3a5d0a75cb4facc6b4fa489ab51870e358ea74301a5ada5a90c14fb23e1551078012b81020bce1f203f57392f200c5081e1f039a71c1138b60848b5172c9ce31629b69fcb74be510df3d7efe10f5063a44324df844110858fd2daebb2626af96aa8e1a4dcfe0f4a",
+  "receiptPlaintext": "{\"status\":\"imported\"}",
+  "receiptFrameHex": "18191a1b1c1d1e1f2021222332cf458c523fc6b71639af6b43a2300ab68015d24d7b27c8b09e056aa67ca5136cb19c09f7",
+  "challengeHex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "confirmationPlaintext": "{\"challenge\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8\"}",
+  "confirmationFrameHex": "2425262728292a2b2c2d2e2f9256920e0cca24b9ef3a4d57074cdea36ea15ddbe00a8c2d7d2d1059716259600031ef25db1569c93a736dde63252a1d3a6b31c27c1edbea21e88e693c56ed52c63f78d768eed78bbc4690"
+}

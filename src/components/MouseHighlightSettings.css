@@ -1,0 +1,75 @@
+.mouse-highlight-settings {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.saving .mouse-highlight-settings {
+  pointer-events: auto;
+}
+
+.mouse-highlight-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mouse-highlight-heading input {
+  margin: 0;
+}
+
+.mouse-highlight-controls {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.mouse-highlight-color > span,
+.mouse-highlight-range > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mouse-highlight-color input {
+  width: 40px;
+  height: 28px;
+  padding: 3px;
+  cursor: pointer;
+}
+
+.mouse-highlight-sample {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.mouse-highlight-range {
+  flex: 1;
+  min-width: 160px;
+}
+
+.mouse-highlight-range input {
+  flex: 1;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  accent-color: var(--accent);
+}
+
+.mouse-highlight-range output {
+  min-width: 3em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+

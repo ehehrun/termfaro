@@ -1,0 +1,53 @@
+{
+  "sessionId": "00112233445566778899aabbccddeeff",
+  "serverPrivateKeyHex": "0000000000000000000000000000000000000000000000000000000000000001",
+  "clientPrivateKeyHex": "0000000000000000000000000000000000000000000000000000000000000002",
+  "serverPublicKey": "BGsX0fLhLEJH-Lzm5WOkQPJ3A32BLeszoPShOUXYmMKWT-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU",
+  "clientPublicKey": "BHzyexiNA09-ilI4AwS1GsPAiWnid_IbNaYLSPxHZpl4B3dVENuO0EApPZrGn3Qw27p9reY86YIpngS3nSJ4c9E",
+  "sharedSecretHex": "7cf27b188d034f7e8a52380304b51ac3c08969e277f21b35a60b48fc47669978",
+  "baseHex": "7465726d61746f2d7472616e736665722d76310000112233445566778899aabbccddeeff046b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c2964fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5047cf27b188d034f7e8a52380304b51ac3c08969e277f21b35a60b48fc4766997807775510db8ed040293d9ac69f7430dbba7dade63ce982299e04b79d227873d1",
+  "keyHex": "4799d2a25154bb53ca57d55c5d71e191071b19df2fb864fd05ab198aefd0a737",
+  "code": "696981",
+  "qr": "termfaro://transfer?v=1&address=127.0.0.1&port=54321&id=00112233445566778899aabbccddeeff&publicKey=BGsX0fLhLEJH-Lzm5WOkQPJ3A32BLeszoPShOUXYmMKWT-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU",
+  "payload": {
+    "version": 1,
+    "hosts": [
+      {
+        "id": "host-one",
+        "name": "Transfer test",
+        "hostname": "192.168.1.5",
+        "port": 22,
+        "username": "original-user",
+        "group": "Servers",
+        "tags": [
+          "test"
+        ],
+        "identityFile": "",
+        "credentialId": "password-one",
+        "proxyJump": "",
+        "note": "Original fields",
+        "favorite": true
+      }
+    ],
+    "credentials": [
+      {
+        "kind": "password",
+        "id": "password-one",
+        "name": "Saved login",
+        "username": "login-user"
+      }
+    ],
+    "passwords": {
+      "password-one": "test-only-password"
+    },
+    "private_keys": {}
+  },
+  "plaintext": "{\"version\":1,\"hosts\":[{\"id\":\"host-one\",\"name\":\"Transfer test\",\"hostname\":\"192.168.1.5\",\"port\":22,\"username\":\"original-user\",\"group\":\"Servers\",\"tags\":[\"test\"],\"identityFile\":\"\",\"credentialId\":\"password-one\",\"proxyJump\":\"\",\"note\":\"Original fields\",\"favorite\":true}],\"credentials\":[{\"kind\":\"password\",\"id\":\"password-one\",\"name\":\"Saved login\",\"username\":\"login-user\"}],\"passwords\":{\"password-one\":\"test-only-password\"},\"private_keys\":{}}",
+  "helloProofHex": "000102030405060708090a0b072be8ab4df21fd6e68e2b09f0c72832",
+  "payloadFrameHex": "0c0d0e0f1011121314151617c9d6920d2793592ad6d996966873d8dbdc8eec105c54102fe7868b8e7b2fa19981d5a708e417450cb44ff743824c2b6568417e8dcd7cb8bd1146a0f7abb3166b16ae85bbfd4733243ce4f04515efff16ab520deb129bb87993d57735a8afb251033044417767045fca6c13abd0c5e62c9f99228dd97f2cb55c6c473811be93706e66bdc6a97881fe480d7c71976f6a294ea6b2356a2486bb74b60d1bf240aee43a6fa8ce18441c5ab7c3cbf459005bf446cb80cfd16f82012abb960345817209c88ec27cbede8fa19f28bec228350cc9b2a5bc3cbe62b82aaa3d1e7aa75f9316063ea8bda9930a3b123dfe84e07fc92f39e5dccf0331fdfc1f2640f94379d963e08e5c3877a248aee39fe251364e037a9c72a328cfa8acb147086b98bdbdc276caf8f6775ef7286004b282972ce537be8e18bd3c3b1ba6d28cd793c5552d3f96597ca79fc5f1691cf656adc53a2988f492060bed7e1fe9badf15375c302fa84590781f2e11fa7bc92bd977c02a223db975d9c665e473c42448fad80c197428bd87dd7b6e13b6d4124676f7264e5f2bd020f7aee19a23319c352d25f6978a575c03f6449105087128cc2d82648f05639a0d099be58dfbdda293c6f78d815d11eab3",
+  "receiptPlaintext": "{\"status\":\"imported\"}",
+  "receiptFrameHex": "18191a1b1c1d1e1f2021222321ee380d6c1bf1b54cda25323d017555256a80487de2da69d05e8b486f43bf69ac7a3b54ed",
+  "challengeHex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "confirmationPlaintext": "{\"challenge\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8\"}",
+  "confirmationFrameHex": "2425262728292a2b2c2d2e2f18aa124beefcff1b8b17f9122ed96c1a73c695b2fdbc40a7ceb0fdc24416bcd6ae7ca1f0c18850617dea60ed037a43e064633a4552f849459885b48548d3f7f2fab06ebeca545ea3115f80"
+}

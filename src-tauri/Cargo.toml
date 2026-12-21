@@ -1,0 +1,79 @@
+[package]
+name = "termfaro"
+version = "0.1.111"
+description = "Your servers, your secrets. An offline-first SSH workspace."
+edition = "2021"
+rust-version = "1.90"
+
+[lib]
+name = "termfaro_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[features]
+single-file = []
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+serde_json = "1"
+sha2 = "=0.10.9"
+
+[dependencies]
+tauri = { version = "2", features = ["protocol-asset"] }
+tauri-plugin-single-instance = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+portable-pty = "0.9"
+serialport = { version = "=4.10.1", default-features = false }
+encoding_rs = "=0.8.42"
+openssh-sftp-client = { version = "=0.15.10", default-features = false }
+tokio = { version = "1", features = ["fs", "process", "io-util", "sync", "time", "net", "macros"] }
+tokio-util = { version = "0.7", features = ["rt"] }
+bytes = "1"
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+uuid = { version = "1", features = ["v4"] }
+aes-gcm = "0.10"
+des = { version = "=0.8.1", features = ["zeroize"] }
+argon2 = "0.5"
+rand = "0.8"
+base64 = "0.22"
+sha2 = "=0.10.9"
+zeroize = { version = "1", features = ["serde"] }
+p256 = { version = "=0.13.2", default-features = false, features = ["ecdh", "std"] }
+ring = "=0.17.14"
+if-addrs = "=0.15.0"
+qrcode = { version = "=0.14.1", default-features = false, features = ["svg"] }
+tempfile = "3"
+rfd = "0.15"
+fontdb = "=0.24.0"
+ttf-parser = "=0.25.1"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls-native-roots"] }
+url = "2"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+block2 = "=0.6.2"
+keyring = { version = "3.6", features = ["apple-native"] }
+objc2 = "=0.6.5"
+objc2-app-kit = { version = "=0.3.2", default-features = false, features = ["std", "block2", "NSApplication", "NSBezierPath", "NSColor", "NSEvent", "NSGraphics", "NSMenu", "NSMenuItem", "NSPanel", "NSResponder", "NSView", "NSWindow"] }
+objc2-core-foundation = { version = "=0.3.2", default-features = false, features = ["std", "block2", "CFDate", "CFRunLoop", "CFString"] }
+objc2-foundation = { version = "=0.3.2", default-features = false, features = ["std", "NSString"] }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+keyring = { version = "3.6", features = ["windows-native"] }
+windows-sys = { version = "=0.61.2", features = ["Win32_Foundation", "Win32_System_Com", "Win32_System_Threading", "Win32_Storage_FileSystem", "Win32_UI_Shell_Common"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+gio = "=0.18.4"
+keyring = { version = "3.6", features = ["sync-secret-service", "crypto-rust"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[dev-dependencies]
+tauri = { version = "2", features = ["test"] }
+
+[profile.release]
+panic = "abort"
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true

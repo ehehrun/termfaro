@@ -1,0 +1,120 @@
+.host-group-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  flex: none;
+  align-content: start;
+  gap: 10px;
+  margin: 0;
+  padding: 0 0 16px;
+  list-style: none;
+}
+
+.host-group-cards > li {
+  min-width: 0;
+}
+
+.host-group-card {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  height: 66px;
+  padding: 0 8px 0 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  text-align: left;
+  transition: box-shadow 180ms ease-out;
+}
+
+.host-group-card:hover {
+  border-color: var(--tertiary);
+  background: var(--hover);
+}
+
+.host-group-card:has(> .host-group-open:enabled:active) {
+  box-shadow: var(--press-shadow);
+  transition-duration: 60ms;
+}
+
+.host-group-open {
+  --press-shadow: none;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 10px;
+  min-width: 0;
+  height: 100%;
+  padding: 8px 10px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+
+.host-group-edit {
+  flex: none;
+}
+
+.host-group-card-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 7px;
+  background: var(--accent-soft);
+  color: var(--secondary);
+}
+
+.host-group-card-copy {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+}
+
+.host-group-card-copy > strong {
+  overflow: hidden;
+  color: var(--foreground);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 17px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.host-group-card-copy > span {
+  color: var(--secondary);
+  font-size: 10px;
+  line-height: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.host-group-cards.list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-inline: 4px;
+}
+
+.host-group-cards.list .host-group-card {
+  height: 54px;
+  border: 0;
+}
+
+.host-group-cards.list .host-group-card-icon {
+  width: 28px;
+  height: 28px;
+}
+
+.host-group-cards.list .host-group-card-copy {
+  flex-direction: row;
+  align-items: center;
+  gap: 20px;
+}
+
+.host-group-cards.list .host-group-card-copy > strong {
+  flex: 1;
+  min-width: 0;
+}

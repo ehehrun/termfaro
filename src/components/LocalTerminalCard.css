@@ -1,0 +1,8 @@
+.host-card-meta > .local-terminal-badge {
+  padding: 0 4px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--secondary);
+  font-size: 9px;
+  line-height: 14px;
+}

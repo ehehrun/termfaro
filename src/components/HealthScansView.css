@@ -1,0 +1,219 @@
+.health-scans-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.health-scan-task-choice,
+.health-scan-run-choice {
+  max-width: 100%;
+}
+
+.health-scan-task-choice.choice-field-select {
+  min-width: min(140px, 100%);
+  max-width: min(240px, 100%);
+}
+
+.health-scan-task-choice .choice-field-options,
+.health-scan-run-choice .choice-field-options {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.health-scans-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.health-scan-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.health-scan-run-choice.choice-field-select {
+  max-width: min(300px, 100%);
+}
+
+.health-scan-filters > input {
+  width: 220px;
+  max-width: 100%;
+  margin: 0;
+}
+
+.health-scan-progress {
+  margin-left: auto;
+  color: var(--secondary);
+  font-size: 11px;
+}
+
+.health-scans-view .health-filter-toggle {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+}
+
+.health-scans-view .health-filter-toggle input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  padding: 0;
+  margin: 0;
+}
+
+.health-scans-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.health-scans-table {
+  width: 100%;
+  min-width: 700px;
+  table-layout: fixed;
+  border-collapse: collapse;
+  background: var(--canvas);
+  font-size: 12px;
+  text-align: left;
+}
+
+.health-scans-table th,
+.health-scans-table td {
+  padding: 9px 7px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.health-scans-table th {
+  background: var(--surface-raised);
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.health-scans-table th:first-child {
+  width: 28%;
+}
+
+.health-scans-table th:nth-child(2),
+.health-scans-table th:nth-child(3),
+.health-scans-table th:nth-child(4) {
+  width: 84px;
+}
+
+.health-scan-host-button {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+
+.health-scan-host-button strong,
+.health-scan-host-button code {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.health-scan-host-button code {
+  color: var(--secondary);
+  font-size: 11px;
+}
+
+.health-scan-status {
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.health-scan-status.normal {
+  color: var(--success);
+}
+
+.health-scan-status.warning {
+  color: var(--warning);
+}
+
+.health-scan-status.critical,
+.health-scan-status.error {
+  color: var(--danger);
+}
+
+.health-scan-status.unknown,
+.health-scan-status.unsupported,
+.health-scan-status.cancelled {
+  color: var(--secondary);
+}
+
+.health-scan-details dl {
+  display: grid;
+  grid-template-columns: 100px minmax(0, 1fr);
+  gap: 8px 12px;
+  margin: 0;
+  font-size: 12px;
+}
+
+.health-scan-details dt {
+  color: var(--secondary);
+}
+
+.health-scan-details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.health-scan-check {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+
+.health-scan-check header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.health-scan-check h3 {
+  margin: 0;
+  font-size: 12px;
+}
+
+.health-scan-check p,
+.health-scan-check pre {
+  margin: 7px 0 0;
+  color: var(--secondary);
+  font-size: 11px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.health-scan-empty {
+  min-height: 180px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--secondary);
+  text-align: center;
+}
+
+.health-scan-empty p {
+  margin: 0;
+  font-size: 12px;
+}

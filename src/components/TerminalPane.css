@@ -1,0 +1,122 @@
+.terminal-pane {
+  position: relative;
+  height: 100%;
+  min-height: 0;
+  background: var(--background);
+}
+.terminal-pane[hidden] {
+  display: none;
+}
+.terminal-canvas {
+  position: absolute;
+  inset: 12px 10px 10px 12px;
+  overflow: hidden;
+}
+.terminal-canvas .xterm {
+  height: 100%;
+}
+.terminal-canvas .xterm-helper-textarea {
+  -webkit-user-select: text;
+  user-select: text;
+  border-radius: 0;
+  outline: none;
+  background: transparent;
+  line-height: normal;
+  transition: none;
+}
+.terminal-canvas .composition-view {
+  background: var(--background);
+  color: var(--foreground);
+}
+.terminal-canvas .xterm-viewport {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.terminal-cleanup-error {
+  position: absolute;
+  inset: auto 10px 10px 12px;
+  padding: 6px 10px;
+  border-radius: 5px;
+  background: var(--surface-raised);
+  color: var(--danger);
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+.terminal-session-lock {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  padding: 8px;
+  background: color-mix(in srgb, var(--background) 72%, transparent);
+}
+.terminal-session-unlock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: min(100%, 220px);
+  text-align: center;
+}
+.terminal-session-pin {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+  width: 100%;
+  margin: 0;
+}
+.terminal-session-pin > span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--surface-raised);
+  color: var(--foreground);
+  font-size: 18px;
+}
+.terminal-session-pin:focus-within > span[data-current="true"] {
+  border-color: var(--focus);
+  box-shadow: 0 0 0 1px var(--focus);
+}
+.terminal-session-pin:focus-within > span[data-current="true"]::after {
+  position: absolute;
+  top: 24%;
+  left: calc(50% - 1px);
+  width: 2px;
+  height: 52%;
+  border-radius: 1px;
+  background: var(--foreground);
+  animation: terminal-session-caret 1s steps(1, end) infinite;
+  content: "";
+}
+.terminal-session-pin:focus-within > span[data-current="true"][data-filled="true"]::after {
+  transform: translateX(-6px);
+}
+.terminal-session-pin:focus-within > span[data-current="true"][data-after="true"]::after {
+  transform: translateX(6px);
+}
+@keyframes terminal-session-caret {
+  50% {
+    opacity: 0;
+  }
+}
+.terminal-session-pin > input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: text;
+}
+.terminal-session-unlock-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}

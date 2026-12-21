@@ -1,0 +1,66 @@
+.ssh-auth-modal {
+  width: 510px;
+}
+
+.ssh-auth-modal > h2 {
+  margin-top: 0;
+}
+
+.ssh-auth-modal > p {
+  color: var(--secondary);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.ssh-auth-prompt {
+  max-height: 260px;
+  margin: 16px 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: auto;
+  background: var(--background);
+  color: var(--foreground);
+  font:
+    12px/1.7 ui-monospace,
+    SFMono-Regular,
+    Consolas,
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ssh-auth-modal label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 0;
+  color: var(--foreground);
+  font-size: 12px;
+}
+
+.ssh-auth-modal input {
+  margin: 0;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.ssh-auth-modal > .ssh-auth-hint {
+  margin: 8px 0 0;
+  font-size: 11px;
+}
+
+.ssh-auth-modal > .ssh-auth-error {
+  margin: 12px 0 0;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.ssh-auth-modal .modal-actions {
+  flex-wrap: wrap;
+}
