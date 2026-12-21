@@ -1,6 +1,6 @@
 {
   "name": "termfaro",
-  "version": "0.1.111",
+  "version": "0.1.113",
   "private": true,
   "type": "module",
   "engines": {
@@ -12,6 +12,7 @@
     "preview": "vite preview --host 127.0.0.1",
     "tauri": "tauri",
     "prepare:ssh": "node scripts/prepare-ssh.mjs",
+    "clean:build": "node scripts/clean-build.mjs",
     "check": "tsc -b",
     "test": "cargo test --manifest-path src-tauri/Cargo.toml --locked",
     "test:frontend": "node scripts/patch-xterm.mjs && node --experimental-strip-types --test src/quickConnect.test.ts src/fileTransfer.test.ts src/navigation.test.ts src/sessionLayout.test.ts src/sessionRestore.test.ts src/sessionRestoreTheme.test.ts src/sessionRestoreWriter.test.ts src/savedWorkspace.test.ts src/appTheme.test.ts src/systemTheme.test.ts src/sessionTheme.test.ts src/sshAuthPrompt.test.ts src/SshAuthDialog.test.ts src/terminalAuth.test.ts src/terminalDirectory.test.ts src/localTerminalSave.test.ts src/terminalHistory.test.ts src/terminalLinks.test.ts src/terminalKeyboard.test.ts src/terminalInput.test.ts src/terminalResize.test.ts src/broadcastCommand.test.ts src/snippets.test.ts src/connectionSort.test.ts src/connectionLogs.test.ts src/healthScan.test.ts src/healthScansView.test.ts src/FontSettings.test.ts src/MouseHighlightSettings.test.ts src/mouseHighlightPreferences.test.ts src/menuPlacement.test.ts src/CardMenu.test.ts src/hostGroups.test.ts src/hostSelection.test.ts src/workspaceImport.test.ts src/workspaceExport.test.ts src/VaultView.test.ts src/CloudSyncView.test.ts src/cloudSyncGate.test.ts src/TerminalSidebar.test.ts src/i18n.test.ts src/platform.test.ts src/terminalTransfer.test.ts src/sessionWindow.test.ts src/sessionWindowEntry.test.ts src/dockLocalTerminal.test.ts src/sessionStatus.test.ts src/sessionTabDrag.test.ts src/vncTransfer.test.ts src/jumpserverMenu.test.ts src/DeviceTransferDialog.test.ts src/sessionIdle.test.ts src/snippetInput.test.ts src/startupAppearance.test.ts",

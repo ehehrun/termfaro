@@ -53,7 +53,7 @@ const runner =
 if (runner === "") throw new Error("Build runner cannot be empty");
 const directory = await prepareRuntime(target);
 const config = {
-  build: { beforeBuildCommand: "npm run build" },
+  build: { beforeBuildCommand: "npm run clean:build && npm run build" },
   bundle: {
     resources: {
       "resources/ssh/": null,

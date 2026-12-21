@@ -1,12 +1,12 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Termfaro",
-  "version": "0.1.111",
+  "version": "0.1.113",
   "identifier": "termfaro.kodify.vip",
   "build": {
     "beforeDevCommand": "npm run prepare:ssh && npm run dev",
     "devUrl": "http://127.0.0.1:1420",
-    "beforeBuildCommand": "npm run prepare:ssh && npm run build",
+    "beforeBuildCommand": "npm run clean:build && npm run prepare:ssh && npm run build",
     "frontendDist": "../dist"
   },
   "app": {

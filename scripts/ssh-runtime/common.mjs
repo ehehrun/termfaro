@@ -79,8 +79,11 @@ export async function download(source) {
     } finally {
       await file.close();
     }
-    if (hash(temporary) !== source.sha256)
-      throw new Error(`SHA-256 mismatch for ${source.url}`);
+    const actual = hash(temporary);
+    if (actual !== source.sha256)
+      throw new Error(
+        `SHA-256 mismatch for ${path.basename(archive)}: expected ${source.sha256}, got ${actual} (${length} bytes, ${response.headers.get("content-type")})`
+      );
     await fsp.rename(temporary, archive);
   } catch (error) {
     await fsp.rm(temporary, { force: true });

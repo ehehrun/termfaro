@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
@@ -39,6 +40,52 @@ test("a gateway timeout retries the same SSH source before caching verified byte
   assert.deepEqual(fs.readFileSync(archive), bytes);
   assert.equal(await download(source), archive);
   assert.deepEqual(requests, [`/${name}`, `/${name}`]);
+});
+
+test("an HTTP 200 error page fails verification without entering the SSH cache", async (t) => {
+  const name = `ssh-download-test-${randomUUID()}.tar.gz`;
+  const archive = path.join(cache, name);
+  const page = "<html>Unavailable</html>";
+  const server = createServer((_request, response) => {
+    response.writeHead(200, { "Content-Type": "text/html" }).end(page);
+  });
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  t.after(() => server.close());
+  fs.mkdirSync(cache, { recursive: true });
+  const source = {
+    url: `http://127.0.0.1:${server.address().port}/${name}`,
+    sha256: createHash("sha256").update("expected archive").digest("hex")
+  };
+  await assert.rejects(download(source), (error) => {
+    assert.match(error.message, /SHA-256 mismatch/);
+    assert.ok(error.message.includes(createHash("sha256").update(page).digest("hex")));
+    assert.ok(error.message.includes("text/html"));
+    assert.ok(!error.message.includes(page));
+    return true;
+  });
+  assert.ok(!fs.readdirSync(cache).some(file => file.startsWith(name)));
+});
+
+test("first build can clear a stale bundle without a local Cargo registry", (t) => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "termfaro-clean-"));
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const target = path.join(directory, "target");
+  const bundle = path.join(target, "release", "bundle");
+  fs.mkdirSync(bundle, { recursive: true });
+  fs.writeFileSync(path.join(bundle, "previous.deb"), "old package");
+  const result = spawnSync(process.execPath, ["scripts/clean-build.mjs"], {
+    cwd: root,
+    encoding: "utf8",
+    env: {
+      ...process.env,
+      CARGO_HOME: path.join(directory, "cargo"),
+      CARGO_TARGET_DIR: target,
+      TAURI_ENV_DEBUG: "false"
+    }
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(fs.existsSync(bundle), false);
 });
 
 test("explicit Windows target does not inherit the build host architecture", () => {
