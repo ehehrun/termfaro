@@ -1,5 +1,8 @@
 use portable_pty::{Child, MasterPty};
-use std::sync::Mutex;
+use std::{
+    sync::Mutex,
+    time::{Duration, Instant},
+};
 
 type PtyMaster = Mutex<Option<Box<dyn MasterPty + Send>>>;
 
@@ -33,10 +36,17 @@ pub(crate) fn terminate(child: &mut dyn Child, master: &PtyMaster) -> Result<(),
             .map_err(|error| format!("无法回收终端进程：{error}"))?;
     } else {
         let error = std::io::Error::last_os_error();
-        // Darwin reports EPERM for a zombie-only group. Only the owned child's exit
-        // proves that a failed signal raced with shutdown.
-        if child.try_wait().map_err(|err| err.to_string())?.is_none() {
-            errors.push(format!("无法停止终端进程组：{error}"));
+        // Darwin can lose the signal target before waitpid exposes the exit.
+        // Observe only this child. Never signal a second time or assume it exited.
+        let deadline = Instant::now() + Duration::from_millis(250);
+        while child.try_wait().map_err(|err| err.to_string())?.is_none() {
+            if !matches!(error.raw_os_error(), Some(libc::EPERM | libc::ESRCH))
+                || Instant::now() >= deadline
+            {
+                errors.push(format!("无法停止终端进程组：{error}"));
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(5));
         }
     }
     if errors.is_empty() {
@@ -71,6 +81,34 @@ mod tests {
         assert!(child.try_wait().unwrap().is_none());
         terminate(child.as_mut(), &master).unwrap();
         assert!(!child.wait().unwrap().success());
+    }
+
+    #[test]
+    fn pty_shutdown_racing_with_an_in_progress_exit_waits_for_reaping() {
+        // Unlike waitid(WNOWAIT), this hits the interval before waitpid can see the exit.
+        for _ in 0..12 {
+            let (mut child, master) = sleeping_child();
+            let pid = child.process_id().unwrap() as i32;
+            assert_eq!(unsafe { libc::kill(pid, libc::SIGTERM) }, 0);
+            std::thread::sleep(Duration::from_micros(20));
+            terminate(child.as_mut(), &master).unwrap();
+            assert!(child.try_wait().unwrap().is_some());
+        }
+    }
+
+    #[test]
+    fn failed_group_signal_does_not_count_as_a_live_child_exiting() {
+        // An ordinary child inherits our group, so no group has its PID.
+        let mut child = std::process::Command::new("/bin/sleep")
+            .arg("10")
+            .spawn()
+            .unwrap();
+        let result = terminate(&mut child, &Mutex::new(None));
+        let still_running = child.try_wait().unwrap().is_none();
+        child.kill().unwrap();
+        child.wait().unwrap();
+        assert!(still_running);
+        assert!(result.unwrap_err().contains("无法停止终端进程组"));
     }
 
     #[test]

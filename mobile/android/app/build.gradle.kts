@@ -21,8 +21,8 @@ android {
         applicationId = "termato.kodify.vip"
         minSdk = 26
         targetSdk = 36
-        versionCode = 114
-        versionName = "0.1.113"
+        versionCode = 115
+        versionName = "0.1.114"
     }
     buildFeatures { compose = true }
     compileOptions {

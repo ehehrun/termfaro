@@ -17,7 +17,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-fn fixture() -> (PathBuf, Host, GatewayKey) {
+pub(super) fn fixture() -> (PathBuf, Host, GatewayKey) {
     let directory = PathBuf::from(
         std::env::var_os("TERMFARO_TEST_FIXTURE").expect("Use scripts/transport-smoke.mjs"),
     );
@@ -76,7 +76,7 @@ fn authenticated_count(directory: &Path) -> usize {
         .count()
 }
 
-fn start_gateway(
+pub(super) fn start_gateway(
     gateway: Arc<Gateway>,
     host: &Host,
     directory: &Path,

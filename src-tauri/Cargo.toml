@@ -1,6 +1,6 @@
 [package]
 name = "termfaro"
-version = "0.1.113"
+version = "0.1.114"
 description = "Your servers, your secrets. An offline-first SSH workspace."
 edition = "2021"
 rust-version = "1.90"

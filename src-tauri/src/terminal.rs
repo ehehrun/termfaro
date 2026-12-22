@@ -480,11 +480,6 @@ impl Session {
         self.available.notify_all();
         drop(flow);
         self.ssh_startup.close()?;
-        #[cfg(unix)]
-        let gateway_result = self.release_gateway();
-        #[cfg(not(unix))]
-        let gateway_result = Ok(());
-        let auth_result = self.auth.as_ref().map_or(Ok(()), |auth| auth.cancel());
         let kill_result = self
             .child
             .lock()
@@ -501,6 +496,13 @@ impl Session {
                 }
                 Ok(())
             });
+        // Releasing the last gateway lease closes the mux socket. Reap the
+        // channel first so the two shutdown paths don't race each other.
+        #[cfg(unix)]
+        let gateway_result = self.release_gateway();
+        #[cfg(not(unix))]
+        let gateway_result = Ok(());
+        let auth_result = self.auth.as_ref().map_or(Ok(()), |auth| auth.cancel());
         // Closing ConPTY releases its attached terminal; Unix readers observe closed below.
         let master_result = self
             .master
@@ -596,12 +598,9 @@ impl Session {
 
     #[cfg(unix)]
     fn release_gateway(&self) -> Result<(), String> {
-        let lease = self
-            .gateway
-            .lock()
-            .map_err(|error| error.to_string())?
-            .take();
-        match lease {
+        // A reconnect must wait even when the reader won the race to release the lease.
+        let mut gateway = self.gateway.lock().map_err(|error| error.to_string())?;
+        match gateway.take() {
             Some(lease) => lease.release(),
             None => Ok(()),
         }
@@ -3867,6 +3866,37 @@ mod tests {
         for path in ["~/.ssh/%h", "~/.ssh/${IDENTITY}"] {
             h.identity_file = path.into();
             assert!(validate_host(&h).is_err());
+        }
+    }
+
+    #[test]
+    #[cfg(unix)]
+    #[ignore = "Run scripts/transport-smoke.mjs with a disposable local sshd"]
+    fn reconnect_live_last_gateway_channel_reaps_before_reopening() {
+        let (directory, host, key) = jumpserver_transport_tests::fixture();
+        let gateways = crate::jumpserver::Gateways::default();
+        for _ in 0..3 {
+            let (lease, created) = gateways.reserve(key.clone(), "same-pane").unwrap();
+            assert!(created);
+            let gateway = lease.gateway.clone();
+            let control_path = gateway.control_path();
+            let worker =
+                jumpserver_transport_tests::start_gateway(gateway.clone(), &host, &directory);
+            gateway.wait_ready(lease.id()).unwrap();
+            let mut command = CommandBuilder::new("ssh");
+            command.env("PATH", ssh_runtime::directory().unwrap());
+            command.env("TERM", "xterm-256color");
+            command.args(gateway.channel_args().unwrap());
+            let mut pty = StartupPty::spawn("", command);
+            *pty.session.gateway.lock().unwrap() = Some(lease);
+            pty.write(b"stty -echo; printf '%s%s' TERMFARO_ CONNECTED\r")
+                .unwrap();
+            pty.read_until(b"TERMFARO_CONNECTED");
+            let _events = pty.stream_with_idle_timeout(None);
+            gateway.check().unwrap();
+            pty.session.close().unwrap();
+            assert!(!control_path.exists());
+            worker.join().unwrap().unwrap();
         }
     }
 
