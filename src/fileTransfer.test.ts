@@ -174,7 +174,8 @@ test("主机菜单打开文件传输标签并连接指定主机，有待处理�
   };
   const context = {
     hosts,
-    latest: { current: { hosts } },
+    latest: { current: { hosts, directoryRevision: 1 } },
+    mutationRunning: { current: false },
     connectionRef: { current: null as typeof current | null },
     hostSwitchClose: { current: null as Promise<boolean> | null },
     directoryRevision: 1,
@@ -221,6 +222,186 @@ test("主机菜单打开文件传输标签并连接指定主机，有待处理�
   await Promise.all([first, last]);
   assert.equal(connectedHosts.length, 2);
   assert.strictEqual(connectedHosts[1], other);
+
+  context.connectionRef.current = current;
+  context.latest.current.directoryRevision++;
+  await openRequestedHost(other.id, () => true);
+  assert.equal(connectedHosts.length, 2);
+});
+
+function remotePane(invoke: (name: string, args: Record<string, unknown>) => Promise<unknown>) {
+  const pane = component("./components/FileTransferView.tsx", "FileTransferView");
+  const host = { id: "saved", name: "Server", hostname: "server.test" };
+  const listing = { path: "/work", parent: "/", entries: [] };
+  const connection = { host, id: "before", status: "connected", directoryRevision: 1, directory: "/profile" };
+  const job = { ...transferJob("transfer", "queued"), connectionId: connection.id };
+  const context = {
+    invoke, sameHostConnection, finishTransfers,
+    t: (key: string) => key, notify: assert.fail,
+    crypto: { randomUUID: () => "after" }, Channel: class {},
+    alive: { current: true }, desktop: true, directoryRevision: 1,
+    latest: { current: { active: true, hosts: [host], directoryRevision: 1 } },
+    connectionRef: { current: connection },
+    remoteQueue: { current: Promise.resolve() }, remoteGeneration: { current: 0 },
+    remoteDesired: { current: listing.path }, remoteRef: { current: listing },
+    remoteHome: { current: "/home" }, preparing: { current: null },
+    running: { current: job.id }, job, jobs: [job] as TransferJob[],
+    setJobs(update: (jobs: TransferJob[]) => TransferJob[]) { context.jobs = update(context.jobs); },
+    error: "", setRemoteError(error: string) { context.error = error; },
+    setRemoteBusy() {}, setConnection() {}, setRemote() {}, setRemoteSelected() {},
+    setChallenges() {}, onConnected() {},
+  };
+  const code = [
+    "readRemote", "ensureRemote", "connect", "disconnect", "showRemote",
+    "runTransfer", "cancelTransfer", "currentListing", "submitFileMutation", "openRequestedHost",
+  ]
+    .map(name => declaration(pane, name)).join("\n");
+  const actions = runInNewContext(compile(code +
+    "\n;({ readRemote, runTransfer, cancelTransfer, submitFileMutation, openRequestedHost })"), context);
+  return { context, ...actions };
+}
+
+test("切换主机先关闭旧连接，新连接打开自己的主目录且保留本地目录", async () => {
+  const calls: string[] = [];
+  const other = { id: "new-host", name: "Other", hostname: "other.test" };
+  const local = { path: "/local", entries: [] };
+  const { context, openRequestedHost } = remotePane(async (name, args) => {
+    calls.push(name);
+    if (name === "disconnect_files") return assert.equal(args.id, "before");
+    if (name === "get_data_directory") return { directory: "/profile" };
+    assert.equal(name, "connect_files");
+    assert.strictEqual(args.host, other);
+    assert.equal(args.expectedDirectory, "/profile");
+    return { path: "/other/home" };
+  });
+  context.latest.current.hosts.push(other);
+  Object.assign(context, {
+    hosts: context.latest.current.hosts, pendingCount: 0, jobs: [],
+    mutationRunning: { current: false }, hostSwitchClose: { current: null },
+    localRef: { current: local }, setHostId() {},
+  });
+  await openRequestedHost(other.id, () => true);
+  await new Promise<void>((resolve) => setImmediate(resolve));
+  assert.deepEqual(calls, ["disconnect_files", "get_data_directory", "connect_files"]);
+  assert.strictEqual(context.localRef.current, local);
+  assert.equal(context.remoteRef.current.path, "/other/home");
+  assert.strictEqual(context.connectionRef.current.host, other);
+});
+
+test("远端掉线只重新认证一次，使用新连接恢复正在访问的目录", async () => {
+  const calls: string[] = [];
+  const { context, readRemote } = remotePane(async (name, args) => {
+    calls.push(name);
+    if (name === "file_connection_alive") return false;
+    if (name === "disconnect_files") return;
+    if (name === "connect_files") {
+      assert.equal(args.expectedDirectory, "/profile");
+      return { path: "/home" };
+    }
+    assert.equal(name, "list_remote_files");
+    assert.equal(args.path, "/work/folder");
+    if (args.id === "before") throw new Error("SFTP read failed");
+    assert.equal(args.id, "after");
+    return { path: args.path };
+  });
+  await readRemote("/work/folder");
+  assert.deepEqual(calls, [
+    "list_remote_files", "file_connection_alive", "disconnect_files",
+    "connect_files", "list_remote_files",
+  ]);
+  assert.equal(context.remoteRef.current.path, "/work/folder");
+  assert.equal(context.remoteHome.current, "/home");
+  assert.equal(context.jobs[0].connectionId, "after");
+});
+
+test("路径错误不重连，目录切换、主机变更或认证失败不会再次发起连接", async () => {
+  for (const reason of ["path", "directory", "host", "auth", "changedDuringAuth", "hidden"]) {
+    let attempts = 0;
+    const { context, readRemote } = remotePane(async (name) => {
+      if (name === "list_remote_files") throw new Error("permission denied");
+      if (name === "file_connection_alive") return reason === "path";
+      if (name === "disconnect_files") return;
+      assert.equal(name, "connect_files");
+      attempts++;
+      if (reason === "changedDuringAuth") {
+        context.latest.current.hosts = [{ id: "saved", hostname: "changed" }];
+        return { path: "/unreadable" };
+      }
+      throw new Error("authentication cancelled");
+    });
+    if (reason === "hidden") context.latest.current.active = false;
+    if (reason === "directory") context.latest.current.directoryRevision++;
+    if (reason === "host") context.latest.current.hosts = [{ id: "saved", hostname: "different" }];
+    await readRemote("/unreadable");
+    assert.equal(attempts, reason === "auth" || reason === "changedDuringAuth" ? 1 : 0);
+    assert.ok(context.error);
+    if (reason === "path") {
+      assert.match(context.error, /permission denied/);
+      assert.equal(context.connectionRef.current.id, "before");
+    } else {
+      assert.equal(context.connectionRef.current, null);
+      assert.equal(context.jobs[0].status, "cancelled");
+    }
+  }
+});
+
+test("传输前已断线时使用新连接，开始写入后即使断线也不重放", async () => {
+  for (const interrupted of [false, true]) {
+    const writes: unknown[] = [];
+    const { context, runTransfer } = remotePane(async (name, args) => {
+      if (name === "file_connection_alive") return interrupted && writes.length === 0;
+      if (name === "disconnect_files") return;
+      if (name === "connect_files") return { path: "/work" };
+      assert.equal(name, "transfer_files");
+      assert.equal(args.overwrite, interrupted);
+      writes.push(args.id);
+      if (interrupted) throw new Error("lost after write");
+      return { status: "completed" };
+    });
+    context.job.overwrite = true;
+    await runTransfer(context.job);
+    assert.deepEqual(writes, [interrupted ? "before" : "after"]);
+    assert.equal(context.connectionRef.current.id, "after");
+    assert.equal(context.jobs[0].status, interrupted ? "error" : "completed");
+  }
+});
+
+test("重连等待认证时取消队列里的任务，认证完成后也不能再发送", async () => {
+  const calls: string[] = [];
+  const { context, runTransfer, cancelTransfer } = remotePane(async (name) => {
+    calls.push(name);
+    if (name === "file_connection_alive") return false;
+    if (name === "disconnect_files") return;
+    assert.equal(name, "connect_files");
+    await cancelTransfer(context.job);
+    return { path: "/work" };
+  });
+  await runTransfer(context.job);
+  assert.deepEqual(calls, ["file_connection_alive", "disconnect_files", "connect_files"]);
+  assert.equal(context.jobs[0].status, "cancelled");
+  assert.equal(context.connectionRef.current.id, "after");
+});
+
+test("删除确认只对原连接有效，重连后不会删除同名的新文件", async () => {
+  const calls: string[] = [];
+  const notices: string[] = [];
+  const { context, submitFileMutation } = remotePane(async (name) => {
+    calls.push(name);
+    if (name === "file_connection_alive") return false;
+    if (name === "disconnect_files") return;
+    assert.equal(name, "connect_files");
+    return { path: "/work", entries: [{ name: "item", path: "/work/item" }] };
+  });
+  Object.assign(context, {
+    mutationVisible: true, mutationRunning: { current: false }, running: { current: null },
+    setMutationBusy() {}, setMutationError() {}, notify: (text: string) => notices.push(text),
+  });
+  await submitFileMutation({
+    kind: "delete", side: "remote", connectionId: "before", directoryRevision: 1,
+    listing: context.remoteRef.current, entries: [{ name: "item", path: "/work/item", kind: "file" }],
+  });
+  assert.deepEqual(calls, ["file_connection_alive", "disconnect_files", "connect_files"]);
+  assert.deepEqual(notices, ["连接已恢复，请重新确认文件操作。"]);
 });
 
 test("文件右键保留命中的多选，其他项目只操作单项，空白处保留当前目录", () => {
@@ -342,6 +523,7 @@ test("删除混合选区时只有确认的文件夹会授权递归删除", async
         assert.equal(command, "delete_file_entry");
         calls.push([args.id, args.path, args.recursive]);
       },
+      async ensureRemote(connection: unknown) { return connection; },
       async readRemote(path: string) { refreshes.push(path); },
       notify: assert.fail,
     },

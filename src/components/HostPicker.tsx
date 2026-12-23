@@ -11,11 +11,13 @@ export function HostPicker({
   value,
   active,
   onChange,
+  autoFocus = false,
 }: {
   hosts: Host[];
   value: string;
   active: boolean;
   onChange(id: string): void;
+  autoFocus?: boolean;
 }) {
   const { t } = useI18n();
   const id = useId();
@@ -42,7 +44,7 @@ export function HostPicker({
   function measure() {
     const rect = control.current!.getBoundingClientRect();
     const pane = control
-      .current!.closest(".ft-pane-empty")!
+      .current!.closest(".ft-pane-empty, .ft-pane")!
       .getBoundingClientRect();
     const below = Math.max(0, pane.bottom - rect.bottom - 6);
     const above = Math.max(0, rect.top - pane.top - 6);
@@ -110,13 +112,16 @@ export function HostPicker({
     } else if (event.key === "Tab") close();
   }
   useEffect(() => {
+    if (autoFocus && active) input.current!.focus();
+  }, [autoFocus, active]);
+  useEffect(() => {
     if (!active) {
       close();
       return;
     }
     if (!open) return;
     input.current!.focus();
-    const pane = control.current!.closest(".ft-pane-empty")!;
+    const pane = control.current!.closest(".ft-pane-empty, .ft-pane")!;
     const observer = new ResizeObserver(measure);
     observer.observe(pane);
     pane.addEventListener("scroll", measure, { passive: true });

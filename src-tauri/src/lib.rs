@@ -293,6 +293,7 @@ pub fn run() {
             files::list_local_files,
             files::reveal_local_entry,
             files::connect_files,
+            files::file_connection_alive,
             files::list_remote_files,
             files::create_file_directory,
             files::delete_file_entry,

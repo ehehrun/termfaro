@@ -17,6 +17,7 @@ import { getCurrentWebview } from "@tauri-apps/api/webview";
 import {
   ArrowDown,
   ArrowDownToLine,
+  ArrowRightLeft,
   ArrowUp,
   ArrowUpFromLine,
   Check,
@@ -66,6 +67,7 @@ import { Modal } from "./Modal";
 import { CardMenu } from "./CardMenu";
 import { SshAuthDialog } from "./SshAuthDialog";
 import { HostPicker } from "./HostPicker";
+import type { DataDirectoryInfo } from "./StorageSettings";
 import "./FileTransferView.css";
 import type { HostIconId } from "../hostIcons";
 type Side = "local" | "remote";
@@ -102,8 +104,10 @@ type Connection = {
   id: string;
   host: Host;
   directoryRevision: number;
-  status: "connecting" | "connected" | "disconnecting";
-};
+} & (
+  | { status: "connecting" | "reconnecting" | "disconnecting" }
+  | { status: "connected"; directory: string }
+);
 type PointerDrag = {
   side: Side;
   paths: string[];
@@ -124,7 +128,7 @@ interface Props {
   onHostSystem(host: Host, icon: HostIconId): void;
 }
 export function FileTransferView({
-  hosts,
+  hosts: sshHosts,
   active,
   directoryRevision,
   requestedHostId,
@@ -134,6 +138,10 @@ export function FileTransferView({
   onHostSystem,
 }: Props) {
   const { t } = useI18n();
+  const hosts = useMemo(
+    () => sshHosts.filter((host) => host.jumpserverMenu !== true),
+    [sshHosts],
+  );
   const desktop = isTauri();
   const platform = detectPlatform(import.meta.env.TAURI_ENV_PLATFORM, desktop, navigator);
   const mac = platform === "macos";
@@ -143,6 +151,7 @@ export function FileTransferView({
     : platform === "linux" ? t("在文件管理器中显示")
     : undefined;
   const [hostId, setHostId] = useState("");
+  const [switchHostId, setSwitchHostId] = useState<string | null>(null);
   const selectedHost = hosts.find((host) => host.id === hostId);
   const [connection, setConnection] = useState<Connection | null>(null);
   const [local, setLocal] = useState<DirectoryListing | null>(null);
@@ -188,6 +197,7 @@ export function FileTransferView({
   const localQueue = useRef(Promise.resolve());
   const remoteQueue = useRef(Promise.resolve());
   const running = useRef<string | null>(null);
+  const preparing = useRef<string | null>(null);
   const pointerDrag = useRef<PointerDrag | null>(null);
   const progressUpdates = useRef(new Map<string, FileProgress>());
   const progressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -282,9 +292,15 @@ export function FileTransferView({
           generation === remoteGeneration.current &&
           connectionRef.current?.id === current.id
         ) {
-          remoteDesired.current =
-            remoteRef.current === null ? null : remoteRef.current.path;
-          setRemoteError(String(error));
+          try {
+            if (await ensureRemote(current, path) !== current) return;
+          } catch (probeError) {
+            error = probeError;
+          }
+          if (connectionRef.current === current && generation === remoteGeneration.current) {
+            remoteDesired.current = remoteRef.current === null ? null : remoteRef.current.path;
+            setRemoteError(String(error));
+          }
         }
       } finally {
         if (
@@ -360,60 +376,83 @@ export function FileTransferView({
       );
     }, 100);
   }
-  async function connect(host: Host) {
+  async function connect(
+    host: Host,
+    restorePath?: string,
+    expectedDirectory?: string,
+  ): Promise<Connection | null> {
     if (
       !alive.current ||
       !latest.current.active ||
       connectionRef.current !== null
     )
-      return;
+      return null;
     if (!desktop) {
       setRemoteError(t("请在 Termfaro 桌面应用中连接远程文件系统。"));
-      return;
+      return null;
     }
     const next: Connection = {
       id: crypto.randomUUID(),
       host,
       directoryRevision,
-      status: "connecting",
+      status: restorePath === undefined ? "connecting" : "reconnecting",
     };
     connectionRef.current = next;
     setConnection(next);
     setRemoteError("");
     const channel = new Channel<FileEvent>();
     channel.onmessage = (event) => receiveEvent(next.id, event);
+    const current = () => alive.current && connectionRef.current === next;
+    let opened = false;
     try {
-      const listing = await invoke<DirectoryListing>("connect_files", {
+      const directory = expectedDirectory === undefined
+        ? (await invoke<DataDirectoryInfo>("get_data_directory")).directory
+        : expectedDirectory;
+      const checkTarget = () => {
+        if (directoryRevision !== latest.current.directoryRevision)
+          throw new Error(t("数据目录已切换，请从当前主机列表重新连接。"));
+        const saved = latest.current.hosts.find((item) => item.id === host.id);
+        if (saved === undefined || !sameHostConnection(saved, host))
+          throw new Error(t("所选连接已变化，请重新选择。"));
+      };
+      if (!current()) return null;
+      checkTarget();
+      const home = await invoke<DirectoryListing>("connect_files", {
         id: next.id,
         host,
+        expectedDirectory: directory,
         onEvent: channel,
       });
-      if (
-        !alive.current ||
-        connectionRef.current?.id !== next.id ||
-        connectionRef.current.status !== "connecting"
-      )
-        return;
-      const connected: Connection = { ...next, status: "connected" };
+      opened = true;
+      if (!current()) {
+        await invoke("disconnect_files", { id: next.id }).catch((error) =>
+          latest.current.notify(t("关闭文件连接失败：{value0}", { value0: String(error) })),
+        );
+        return null;
+      }
+      const listing = restorePath === undefined || restorePath === home.path
+        ? home
+        : await invoke<DirectoryListing>("list_remote_files", { id: next.id, path: restorePath });
+      if (!current()) return null;
+      checkTarget();
+      const connected: Connection = { ...next, status: "connected", directory };
       connectionRef.current = connected;
       setConnection(connected);
-      remoteHome.current = listing.path;
+      remoteHome.current = home.path;
       showRemote(listing);
       onConnected(host);
+      return connected;
     } catch (error) {
-      if (
-        !alive.current ||
-        connectionRef.current?.id !== next.id ||
-        connectionRef.current.status !== "connecting"
-      )
-        return;
+      if (!current()) return null;
+      if (opened && !(await disconnect())) return null;
       connectionRef.current = null;
       setConnection(null);
       setRemoteError(String(error));
       setChallenges([]);
+      return null;
     }
   }
-  async function disconnect() {
+  async function disconnect(recovering = false) {
     const current = connectionRef.current;
     if (current === null || current.status === "disconnecting") return false;
     const closing: Connection = { ...current, status: "disconnecting" };
@@ -439,6 +478,7 @@ export function FileTransferView({
     setRemoteSelected(new Set());
     setRemoteBusy(false);
     if (closeError) setRemoteError(closeError);
+    if (recovering && !closeError) return true;
     setJobs((previous) =>
       finishTransfers(previous, (job) => {
         if (job.connectionId !== current.id) return;
@@ -451,6 +491,30 @@ export function FileTransferView({
       }),
     );
     return closeError === "";
+  }
+  async function ensureRemote(current: Connection, path: string) {
+    if (connectionRef.current !== current || current.status !== "connected") return null;
+    const healthy = await invoke<boolean>("file_connection_alive", { id: current.id });
+    if (connectionRef.current !== current) return null;
+    if (healthy) return current;
+    if (!(await disconnect(true))) return null;
+    let restored: Connection | null = null;
+    if (directoryRevision !== current.directoryRevision) {
+      setRemoteError(t("数据目录已切换，请从当前主机列表重新连接。"));
+    } else if (latest.current.active) {
+      restored = await connect(current.host, path, current.directory);
+    } else {
+      setRemoteError(t("文件连接已断开，请重新连接。"));
+    }
+    if (!alive.current) return null;
+    // Only jobs that haven't started may follow a fresh connection to the same host.
+    const next = restored;
+    setJobs((previous) => next === null
+      ? finishTransfers(previous, (job) => job.connectionId === current.id
+          ? { status: "cancelled" } : undefined)
+      : previous.map((job) => job.connectionId === current.id && job.status === "queued"
+          ? { ...job, connectionId: next.id, overwrite: false } : job));
+    return next;
   }
   function enqueue(direction: Direction, paths: string[], destination: string) {
     const current = connectionRef.current;
@@ -535,7 +599,8 @@ export function FileTransferView({
     });
   }
   async function submitFileMutation(action: FileMutation) {
-    const { side, listing, connectionId: id } = action;
+    const { side, listing } = action;
+    let id = action.connectionId;
     const sameContext = () =>
       alive.current &&
       latest.current.directoryRevision === action.directoryRevision &&
@@ -560,6 +625,18 @@ export function FileTransferView({
     setMutationBusy(true);
     setMutationError("");
     try {
+      if (id !== null) {
+        const ready = await ensureRemote(connectionRef.current!, listing.path);
+        if (ready === null) return;
+        if (ready.id !== id) {
+          if (action.kind === "delete" || remoteRef.current?.path !== listing.path) {
+            notify(t("连接已恢复，请重新确认文件操作。"));
+            return;
+          }
+          id = ready.id;
+        }
+        if (!sameContext()) return;
+      }
       if (action.kind === "create") {
         try {
           await invoke("create_file_directory", {
@@ -568,8 +645,16 @@ export function FileTransferView({
             name: folderName,
           });
         } catch (error) {
-          if (sameContext())
-            setMutationError(t("无法新建文件夹：{error}", { error: String(error) }));
+          if (!sameContext()) return;
+          const message = t("无法新建文件夹：{error}", { error: String(error) });
+          if (id !== null) {
+            const current = connectionRef.current!;
+            if (await ensureRemote(current, listing.path) !== current) {
+              notify(message);
+              return;
+            }
+          }
+          setMutationError(message);
           return;
         }
       } else {
@@ -589,6 +674,13 @@ export function FileTransferView({
               name: entry.name,
               error: String(error),
             });
+            if (id !== null && sameContext()) {
+              const current = connectionRef.current!;
+              if (await ensureRemote(current, listing.path) !== current) {
+                notify(firstError);
+                return;
+              }
+            }
           }
         }
         if (sameContext() && failures > 0)
@@ -607,29 +699,38 @@ export function FileTransferView({
         await readLocal(listing.path);
       else if (side === "remote" && remoteDesired.current === listing.path)
         await readRemote(listing.path);
+    } catch (error) {
+      if (alive.current) notify(String(error));
     } finally {
       mutationRunning.current = false;
       if (alive.current) setMutationBusy(false);
     }
   }
   async function runTransfer(job: TransferJob) {
-    setJobs((previous) =>
-      previous.map((item) =>
-        item.id === job.id
-          ? { ...item, status: "running", error: undefined }
-          : item,
-      ),
-    );
+    let target = connectionRef.current;
     try {
+      if (target?.id !== job.connectionId || remoteRef.current === null) return;
+      preparing.current = job.id;
+      target = await ensureRemote(target, remoteRef.current.path);
+      if (target === null || preparing.current !== job.id || connectionRef.current !== target)
+        return;
+      preparing.current = null;
+      setJobs((previous) =>
+        previous.map((item) =>
+          item.id === job.id
+            ? { ...item, status: "running", error: undefined }
+            : item,
+        ),
+      );
       const outcome = await invoke<TransferOutcome>("transfer_files", {
-        id: job.connectionId,
+        id: target.id,
         transferId: job.id,
         direction: job.direction,
         paths: job.paths,
         destination: job.destination,
-        overwrite: job.overwrite,
+        overwrite: job.overwrite && target.id === job.connectionId,
       });
-      if (!alive.current || connectionRef.current?.id !== job.connectionId)
+      if (!alive.current || connectionRef.current !== target)
         return;
       if (outcome.status === "conflict") {
         setJobs((previous) =>
@@ -658,7 +759,7 @@ export function FileTransferView({
           await readLocal(job.destination);
       }
     } catch (error) {
-      if (alive.current && connectionRef.current?.id === job.connectionId)
+      if (alive.current && target !== null && connectionRef.current === target) {
         setJobs((previous) =>
           finishTransfers(previous, (item) =>
             item.id === job.id
@@ -666,7 +767,14 @@ export function FileTransferView({
               : undefined,
           ),
         );
+        // The server may already have committed data. Restore browsing, never replay the job.
+        if (preparing.current === null && remoteRef.current !== null)
+          await ensureRemote(target, remoteRef.current.path).catch((probeError) =>
+            notify(String(probeError)),
+          );
+      }
     } finally {
+      preparing.current = null;
       if (running.current === job.id) running.current = null;
       if (alive.current) setJobs((previous) => [...previous]);
     }
@@ -675,7 +783,9 @@ export function FileTransferView({
     if (
       running.current !== null ||
       mutationRunning.current ||
+      remoteBusy ||
       connection?.status !== "connected" ||
+      connectionRef.current !== connection ||
       jobs.some((job) => job.status === "conflict")
     )
       return;
@@ -685,12 +795,13 @@ export function FileTransferView({
     if (next === undefined) return;
     running.current = next.id;
     void runTransfer(next);
-  }, [jobs, connection, mutationBusy]);
+  }, [jobs, connection, mutationBusy, remoteBusy]);
   async function cancelTransfer(job: TransferJob) {
     if (
       (job.status === "queued" || job.status === "conflict") &&
-      running.current !== job.id
+      (running.current !== job.id || preparing.current === job.id)
     ) {
+      if (preparing.current === job.id) preparing.current = null;
       setJobs((previous) =>
         finishTransfers(previous, (item) =>
           item.id === job.id &&
@@ -903,7 +1014,13 @@ export function FileTransferView({
   const summaryName = summaryPath.slice(lastSeparator + 1) || summaryPath;
   const queueAvailable = active && !modalPending && pendingCount > 0;
   const queueVisible = queueAvailable && queueOpen;
+  const canSwitchHost = active && connected && pendingCount === 0 &&
+    !modalPending && !mutationBusy && !remoteBusy;
+  const switchTrigger = useRef<HTMLButtonElement>(null);
 
+  useEffect(() => {
+    if (!canSwitchHost) setSwitchHostId(null);
+  }, [canSwitchHost, connection?.id]);
   useEffect(() => {
     if (!queueAvailable) setQueueOpen(false);
   }, [queueAvailable]);
@@ -948,7 +1065,7 @@ export function FileTransferView({
     )
       return;
     if (
-      pendingCount > 0 ||
+      pendingCount > 0 || mutationRunning.current ||
       (current.status !== "connected" && hostSwitchClose.current === null)
     ) {
       notify(
@@ -959,10 +1076,15 @@ export function FileTransferView({
     hostSwitchClose.current ??= disconnect().finally(() => {
       hostSwitchClose.current = null;
     });
-    if (!(await hostSwitchClose.current) || !isCurrent()) return;
+    if (!(await hostSwitchClose.current) || !isCurrent() ||
+        latest.current.directoryRevision !== directoryRevision) return;
     const next = latest.current.hosts.find((item) => item.id === id);
     if (next === undefined) {
       notify(t("主机已被删除，请重新选择。"));
+      return;
+    }
+    if (!sameHostConnection(host, next)) {
+      notify(t("所选连接已变化，请重新选择。"));
       return;
     }
     void connect(next);
@@ -1025,6 +1147,59 @@ export function FileTransferView({
           side="remote"
           paneRef={remotePane}
           title={connection === null ? t("远程文件") : connection.host.name}
+          titleAction={connected && (
+            <div
+              className="ft-host-switch"
+              onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget)) setSwitchHostId(null);
+              }}
+              onKeyDownCapture={(event) => {
+                if (event.key !== "Escape" || event.nativeEvent.isComposing) return;
+                event.stopPropagation();
+                setSwitchHostId(null);
+                switchTrigger.current!.focus();
+              }}
+            >
+              <button
+                ref={switchTrigger}
+                type="button"
+                className="icon-button"
+                title={t("切换主机")}
+                aria-label={t("切换主机")}
+                aria-expanded={switchHostId !== null}
+                disabled={!canSwitchHost}
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => setSwitchHostId(switchHostId === null ? "" : null)}
+              >
+                <ArrowRightLeft size={14} />
+              </button>
+              {canSwitchHost && switchHostId !== null && (
+                <div className="ft-host-options">
+                  <HostPicker
+                    hosts={hosts}
+                    value={switchHostId}
+                    active={active}
+                    autoFocus
+                    onChange={setSwitchHostId}
+                  />
+                  <button
+                    type="button"
+                    className="button primary small"
+                    disabled={switchHostId === connection.host.id ||
+                      !hosts.some((host) => host.id === switchHostId)}
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => {
+                      setSwitchHostId(null);
+                      void openRequestedHost(switchHostId, () => latest.current.active)
+                        .catch((error) => notify(String(error)));
+                    }}
+                  >
+                    {t("连接主机")}
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
           subtitle={connection === null ? t("未连接") : undefined}
           listing={remote}
           busy={remoteBusy}
@@ -1079,7 +1254,7 @@ export function FileTransferView({
               <h2>
                 {connection.status === "connecting"
                   ? t("正在连接…")
-                  : t("正在断开…")}
+                  : connection.status === "reconnecting" ? t("正在重新连接…") : t("正在断开…")}
               </h2>
               <p>{connection.host.name}</p>
               <button
@@ -1105,7 +1280,7 @@ export function FileTransferView({
                 ? `SFTP · ${connection.host.name}`
                 : connection.status === "connecting"
                   ? t("正在连接 {value0}", { value0: connection.host.name })
-                  : t("正在断开连接")}
+                  : connection.status === "reconnecting" ? t("正在重新连接…") : t("正在断开连接")}
           </span>
         </span>
         <div
@@ -1232,7 +1407,7 @@ export function FileTransferView({
               }
             >
               <Unplug size={13} />
-              {connection.status === "connecting" ? t("取消连接") : t("断开")}
+              {connected ? t("断开") : t("取消连接")}
             </button>
           )}
         </div>
@@ -1445,6 +1620,7 @@ interface PaneProps {
   side: Side;
   paneRef: RefObject<HTMLDivElement | null>;
   title: string;
+  titleAction?: ReactNode;
   subtitle?: string;
   listing: DirectoryListing | null;
   busy: boolean;
@@ -1475,6 +1651,7 @@ function FilePane({
   side,
   paneRef,
   title,
+  titleAction,
   subtitle,
   listing,
   busy,
@@ -1811,11 +1988,12 @@ function FilePane({
       aria-label={title}
     >
       <header className="ft-pane-header">
-        <span className="ft-pane-title">
+        <div className="ft-pane-title">
           {side === "local" ? <HardDrive size={16} /> : <Server size={16} />}
           <strong title={title}>{title}</strong>
+          {titleAction}
           {subtitle !== undefined && <span>{subtitle}</span>}
-        </span>
+        </div>
         <span className="ft-pane-count">
           {listing === null
             ? ""

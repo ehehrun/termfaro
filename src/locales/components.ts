@@ -370,6 +370,10 @@ export const componentEnglish = {
   远程主机: "Remote host",
   选择主机: "Select a host",
   连接主机: "Connect to host",
+  "切换主机": "Switch host",
+  "正在重新连接…": "Reconnecting…",
+  "文件连接已断开，请重新连接。": "The file connection closed. Please reconnect.",
+  "连接已恢复，请重新确认文件操作。": "Reconnected. Confirm the file operation again.",
   "请先结束当前文件连接或传输，再连接 {name}。":
     "Close the current file connection or end the transfer before connecting to {name}.",
   "请先在首页添加主机。": "Add a host on Home first.",

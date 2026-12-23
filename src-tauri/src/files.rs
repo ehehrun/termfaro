@@ -231,6 +231,42 @@ impl Files {
         }
         Ok(())
     }
+
+    async fn connection_alive(&self, id: &str) -> Result<bool, String> {
+        let connection = self
+            .connections
+            .lock()
+            .map_err(|e| e.to_string())?
+            .get(id)
+            .cloned();
+        let Some(connection) = connection else {
+            return Ok(false);
+        };
+        // A busy SFTP client belongs to another operation. Never retire it underneath that operation.
+        let Ok(mut slot) = connection.sftp.try_lock() else {
+            return Ok(true);
+        };
+        let Some(sftp) = slot.as_ref() else {
+            return Ok(false);
+        };
+        if connection.ssh_running().await? {
+            // An SFTP status (even permission denied) proves the server answered.
+            match timeout(Duration::from_secs(5), sftp.fs().canonicalize(".")).await {
+                Ok(Ok(_) | Err(SftpError::SftpError(..))) => return Ok(true),
+                Err(_)
+                | Ok(Err(
+                    SftpError::BackgroundTaskFailure(_)
+                    | SftpError::IOError(_)
+                    | SftpError::AwaitableError(_),
+                )) => {}
+                Ok(Err(error)) => return Err(error.to_string()),
+            }
+        }
+        // The channel cannot complete a graceful close. Disconnect still reaps SSH
+        // and removes the authentication and temporary key resources.
+        slot.take();
+        Ok(false)
+    }
 }
 
 fn send_auth_prompt(events: &Channel<FileEvent>, prompt: AuthPrompt) -> Result<(), String> {
@@ -270,6 +306,13 @@ impl FileConnection {
         }
     }
 
+    async fn ssh_running(&self) -> Result<bool, String> {
+        match self.child.lock().await.as_mut() {
+            Some(child) => Ok(child.try_wait().map_err(|e| e.to_string())?.is_none()),
+            None => Ok(false),
+        }
+    }
+
     async fn kill_child(&self) -> Result<(), String> {
         let mut slot = self.child.lock().await;
         if let Some(child) = slot.as_mut() {
@@ -278,11 +321,12 @@ impl FileConnection {
                 if let Some(pid) = child.id() {
                     if unsafe { libc::kill(-(pid as i32), libc::SIGKILL) } != 0 {
                         let error = std::io::Error::last_os_error();
-                        if error.raw_os_error() != Some(libc::ESRCH) {
+                        if !matches!(error.raw_os_error(), Some(libc::ESRCH | libc::EPERM)) {
                             return Err(error.to_string());
                         }
                     }
                 }
+                #[cfg(not(unix))]
                 child.start_kill().map_err(|e| e.to_string())?;
                 timeout(Duration::from_secs(3), child.wait())
                     .await
@@ -319,10 +363,15 @@ impl FileConnection {
         match timeout(Duration::from_secs(3), self.sftp.lock()).await {
             Ok(mut slot) => {
                 if let Some(sftp) = slot.take() {
-                    match timeout(Duration::from_secs(2), sftp.close()).await {
-                        Ok(Ok(())) => {}
-                        Ok(Err(error)) => errors.push(error.to_string()),
-                        Err(_) => errors.push("SFTP shutdown timed out".into()),
+                    // A host switch can close an expired connection before the next file operation.
+                    match self.ssh_running().await {
+                        Ok(false) => {}
+                        Err(error) => errors.push(error),
+                        Ok(true) => match timeout(Duration::from_secs(2), sftp.close()).await {
+                            Ok(Ok(())) => {}
+                            Ok(Err(error)) => errors.push(error.to_string()),
+                            Err(_) => errors.push("SFTP shutdown timed out".into()),
+                        },
                     }
                 }
             }
@@ -824,6 +873,7 @@ pub(crate) async fn connect_files(
     state: State<'_, Files>,
     id: String,
     host: Host,
+    expected_directory: Option<PathBuf>,
     on_event: Channel<FileEvent>,
 ) -> Result<DirectoryListing, String> {
     host.validate_jumpserver_mode()?;
@@ -834,8 +884,8 @@ pub(crate) async fn connect_files(
         let host = host.clone();
         let app = app.clone();
         move || {
-            crate::profiles::require_unlocked(&app)?;
-            credentials::resolve_host(&app, &host, None)
+            crate::storage::authorize_session_start(&app, expected_directory.as_deref())?;
+            credentials::resolve_host(&app, &host, expected_directory.as_deref())
         }
     })
     .await
@@ -875,6 +925,13 @@ pub(crate) async fn connect_files(
 #[tauri::command]
 pub(crate) async fn disconnect_files(state: State<'_, Files>, id: String) -> Result<(), String> {
     state.disconnect(&id).await
+}
+#[tauri::command]
+pub(crate) async fn file_connection_alive(
+    state: State<'_, Files>,
+    id: String,
+) -> Result<bool, String> {
+    state.connection_alive(&id).await
 }
 #[tauri::command]
 pub(crate) async fn list_remote_files(
@@ -2629,6 +2686,73 @@ mod tests {
         assert!(connection.child.lock().await.is_none());
         assert!(connection.sftp.lock().await.is_none());
         assert!(files.get(&id).is_err());
+    }
+
+    #[tokio::test]
+    #[cfg(unix)]
+    #[ignore = "Run scripts/transport-smoke.mjs with a disposable local sshd"]
+    async fn loopback_file_connection_distinguishes_missing_paths_timeout_and_exit() {
+        let files = Files::default();
+        let (fixture, host) = fixture_host(false);
+        let folder = tempfile::tempdir_in(&fixture).unwrap();
+        let path = path_text(folder.path()).unwrap();
+        for attempt in 0..4 {
+            let id = uuid::Uuid::new_v4().to_string();
+            let auth = AuthBridge::start(|_| Err("Unexpected auth prompt".into())).unwrap();
+            files
+                .connect(
+                    id.clone(),
+                    host.clone(),
+                    Channel::new(|_| Ok(())),
+                    None,
+                    None,
+                    auth,
+                )
+                .await
+                .unwrap();
+            let connection = files.get(&id).unwrap();
+            {
+                let sftp = connection.try_sftp().unwrap();
+                assert_eq!(remote_listing(&sftp, &path).await.unwrap().path, path);
+                assert!(remote_listing(&sftp, &format!("{path}/missing"))
+                    .await
+                    .is_err());
+            }
+            assert!(files.connection_alive(&id).await.unwrap());
+            match attempt {
+                0 => {
+                    let pid = connection
+                        .child
+                        .lock()
+                        .await
+                        .as_ref()
+                        .unwrap()
+                        .id()
+                        .unwrap();
+                    assert_eq!(unsafe { libc::kill(pid as i32, libc::SIGSTOP) }, 0);
+                    assert!(!files.connection_alive(&id).await.unwrap());
+                }
+                1 | 2 => {
+                    connection
+                        .child
+                        .lock()
+                        .await
+                        .as_mut()
+                        .unwrap()
+                        .kill()
+                        .await
+                        .unwrap();
+                    // Also cover switching away directly after SSH exited, without a probe.
+                    if attempt == 1 {
+                        assert!(!files.connection_alive(&id).await.unwrap());
+                    }
+                }
+                _ => {}
+            }
+            files.disconnect(&id).await.unwrap();
+            assert!(connection.child.lock().await.is_none());
+            assert!(!files.connection_alive(&id).await.unwrap());
+        }
     }
 
     #[tokio::test]

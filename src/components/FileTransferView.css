@@ -67,6 +67,40 @@
   color: var(--secondary);
 }
 
+.ft-host-switch {
+  flex: none;
+  margin-left: -4px;
+}
+
+.ft-host-switch > button[aria-expanded="true"] {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.ft-host-options {
+  position: absolute;
+  z-index: 12;
+  top: 38px;
+  left: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(368px, calc(100% - 16px));
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-raised);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 14%);
+}
+
+.ft-host-options > button {
+  flex: none;
+}
+
+.ft-host-options .host-picker-control {
+  height: 30px;
+}
+
 .ft-pane-title strong {
   min-width: 0;
   overflow: hidden;
